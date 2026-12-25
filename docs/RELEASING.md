@@ -216,6 +216,14 @@ After processing (10 to 30 minutes) the build appears under *TestFlight*.
 
 ## 4. Windows
 
+The Windows and Linux builds are optional helpers for the Steam side (see the
+README); the Mac app is the main one.
+
+**Quickest:** from Git Bash on a Windows machine, `tool/build_windows_test.sh`
+runs the checks, builds, adds the Visual C++ runtime DLLs, and zips the result into
+`build/dist/` with a *READ ME FIRST*. The steps below are what it does, for doing
+it by hand or signing in between.
+
 On a Windows machine with Flutter and Visual Studio 2022 (*Desktop development
 with C++* workload):
 
@@ -254,6 +262,10 @@ the `data\` folder. The exe does not run without the rest.
 ---
 
 ## 5. Linux and Steam Deck
+
+**Quickest:** `tool/build_linux_test.sh` runs the checks, builds, and packs a
+`.tar.gz` into `build/dist/` with a *READ ME FIRST* that states the oldest glibc the
+build runs on. By hand:
 
 On an x64 Linux machine (Ubuntu 22.04 or later recommended):
 

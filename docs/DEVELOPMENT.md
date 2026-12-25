@@ -15,7 +15,7 @@ flutter pub get
 flutter run -d macos          # or: windows, linux, or an iOS device/simulator
 ```
 
-## Test builds for macOS and iOS
+## Test builds
 
 On a Mac with Xcode, these scripts run `flutter analyze` and `flutter test`,
 build, and put the artifacts in `build/dist/` with a *READ ME FIRST* beside each.
@@ -28,6 +28,14 @@ tool/build_apple.sh --device         # ...plus an unsigned iOS .ipa
 tool/build_macos_unsigned.sh         # macOS only (ad-hoc signed; a Skia copy for older Intel Macs)
 tool/build_ios_test.sh               # iOS Simulator only
 tool/build_ios_test.sh --device      # unsigned .ipa, to re-sign with Sideloadly/AltStore
+```
+
+The Windows and Linux helper builds have scripts of the same shape. Each has to run
+on its own system, since Flutter does not cross-compile desktop apps:
+
+```sh
+tool/build_windows_test.sh           # on Windows, from Git Bash: zip with the VC++ runtime DLLs
+tool/build_linux_test.sh             # on Linux (x64 for a Steam Deck): .tar.gz, states its glibc need
 ```
 
 Add `--skip-checks` to skip analyze and tests; anything after the options is passed

@@ -6,7 +6,8 @@
 
 <p align="center">
   Move your <b>FANTASIAN</b> progress between the <b>Apple Arcade</b> release (Mac, iPhone, iPad)<br>
-  and <b>FANTASIAN Neo Dimension</b> on Steam, in both directions.
+  and <b>FANTASIAN Neo Dimension</b> on Steam, in both directions. A Mac app, with optional<br>
+  helpers for Windows and Steam Deck.
 </p>
 
 <p align="center">
@@ -39,7 +40,7 @@
 |---|---|---|
 | Apple Arcade → Steam | ✅ | ✅ |
 | Steam → Apple Arcade | ✅ (on a Mac) | ❌ |
-| Runs on | macOS, Windows, Linux / Steam Deck, iPhone / iPad | macOS (Terminal) |
+| Runs on | macOS, plus [optional helpers](#optional-helpers-windows-and-steam-deck) for Windows and Linux / Steam Deck | macOS (Terminal) |
 | Pick which slots to move | ✅ | ❌ (all of them) |
 | Keep your existing Steam slots | ✅ (merge) | ❌ (replaces the file) |
 | Writes the format current Neo Dimension expects | ✅ (encrypted) | ⚠️ older, unencrypted format |
@@ -62,8 +63,12 @@ Always quit the game before moving saves, unless the app tells you to start it.
 
 ## Installing the app
 
-Download the build for your system from the
-**[Releases page](https://github.com/pustal/FantasianSGE/releases)**.
+FantasianSGE is a **Mac app**. Apple Arcade keeps FANTASIAN's save on your Mac (and
+syncs it between Apple devices through iCloud), so the Mac is where the save can be
+read, and the only place a save can be put back. The Mac app does the whole job on its
+own: the only thing left for you is copying `root.json` to or from the PC or Steam Deck.
+
+Download it from the **[Releases page](https://github.com/pustal/FantasianSGE/releases)**.
 
 ### macOS
 
@@ -83,19 +88,30 @@ Download the build for your system from the
 On an older Intel Mac where the app's icon bounces but no window appears, use the
 zip whose name ends in `-skia` instead.
 
-### Windows
+### Optional helpers: Windows and Steam Deck
 
-1. Download the Windows zip and extract it **with all its files** (the `.exe` needs
-   the DLLs and the `data` folder next to it).
+You don't need these. They save you copying `root.json` by hand on the machine where
+you play Neo Dimension: the helper finds the game's save by itself and installs the
+converted one there, keeping a backup of the old file. It can also convert a
+`FANTASIAN` folder (or zip) you copied from the Mac. A helper cannot reach the Apple
+Arcade save, and putting a save back into Apple Arcade always needs the Mac app.
+
+**Windows**
+
+1. Download the Windows zip. If Windows marked it as downloaded, right-click it >
+   *Properties* > tick **Unblock**. Then extract it **with all its files** (the `.exe`
+   needs the DLLs and the `data` folder next to it).
 2. Run **FantasianSGE.exe**. If SmartScreen says "Windows protected your PC", click
    **More info > Run anyway**.
 
-### Linux and Steam Deck
+**Linux and Steam Deck**
 
 1. On the Steam Deck, switch to **Desktop Mode** first.
-2. Download the Linux `.tar.gz`, extract it, and run `bundle/fantasian_sge`
-   (double-click it, or `./bundle/fantasian_sge` in a terminal).
+2. Download the Linux `.tar.gz`, extract it, and run `fantasian_sge` inside the
+   extracted folder (double-click it, or run it from a terminal).
 3. Optional: right-click it and **Add to Steam** to launch it from Game Mode.
+
+Run Neo Dimension and save once before using a helper, so its save folder exists.
 
 ### iPhone and iPad
 
@@ -117,9 +133,9 @@ iPhone through iCloud the same way.
 Open the **Extract** tab.
 
 - **On the Mac where you play:** click **Use this Mac's save**.
-- **On another computer:** copy the whole `FANTASIAN` folder from the Mac (or a zip of
-  it), then click **Choose folder…** or **Choose files or zip…**. Copy the whole folder,
-  not just `SaveDataEntity.sqlite`: your latest progress lives in the
+- **In a Windows or Steam Deck helper:** copy the whole `FANTASIAN` folder from the Mac
+  (or a zip of it), then click **Choose folder…** or **Choose files or zip…**. Copy the
+  whole folder, not just `SaveDataEntity.sqlite`: your latest progress lives in the
   `SaveDataEntity.sqlite-wal` file beside it.
 
 Your slots appear with their date, play time, gil and location. Untick any you don't
@@ -128,8 +144,9 @@ want to bring across.
 ### 2. Keep your Steam progress (optional)
 
 If you already play Neo Dimension and want to keep slots you made there, switch on
-**Merge into an existing Neo Dimension save**. On Windows and the Steam Deck the app
-finds your save by itself; otherwise click **Choose root.json…**. Slots that will be
+**Merge into an existing Neo Dimension save** and click **Choose root.json…** (copy it
+from the PC or Steam Deck first). The Windows and Steam Deck helpers find it by
+themselves. Slots that will be
 overwritten are marked **replaced**; every other Steam slot stays as it is.
 
 Without merging, the app makes a new save holding only your Apple Arcade slots.
@@ -139,8 +156,8 @@ Without merging, the app makes a new save holding only your Apple Arcade slots.
 - **Save root.json…** saves the new file wherever you choose. Close Neo Dimension,
   back up the `root.json` already in its save folder, and put the new one in its
   place (see [Where the saves are](#where-the-saves-are)).
-- **Install into Neo Dimension** (Windows and Steam Deck, when merging into the save
-  the app found) does that for you and keeps a backup next to it as
+- **Install into Neo Dimension** (in the Windows and Steam Deck helpers, when merging
+  into the save they found) does that for you and keeps a backup next to it as
   `root.json.backup_<date>`.
 
 Start Neo Dimension and load your slot. If the game has never saved on this PC, start
