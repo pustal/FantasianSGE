@@ -7,7 +7,7 @@
 /// * `src/ui`: theme, widgets, controllers (ChangeNotifier) and screens.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'src/core/constants.dart';
 import 'src/core/save_locations.dart';

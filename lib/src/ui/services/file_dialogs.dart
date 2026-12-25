@@ -40,10 +40,29 @@ class FileDialogs {
     ];
   });
 
-  /// Lets the player pick a folder; `null` when cancelled.
-  Future<String?> pickFolder({required String title, String? initialDirectory}) => _guard(
-    () => FilePicker.getDirectoryPath(dialogTitle: title, initialDirectory: initialDirectory),
-  );
+  /// Lets the player pick a folder and returns its local path; `null` when
+  /// cancelled.
+  ///
+  /// [FilePicker.pickDirectory] answers with a URI. On the desktop platforms
+  /// this app picks folders on (see [canPickFolders]) it is always a `file:`
+  /// URI; anything else could not be walked with `dart:io`, so it is refused
+  /// with an explanation rather than passed on as a path that does not exist.
+  Future<String?> pickFolder({required String title, String? initialDirectory}) => _guard(() async {
+    final Uri? folder = await FilePicker.pickDirectory(
+      dialogTitle: title,
+      initialDirectory: initialDirectory,
+    );
+    if (folder == null) {
+      return null;
+    }
+    if (folder.scheme != 'file') {
+      throw SaveException(
+        'That folder cannot be opened directly ($folder).',
+        hint: 'Pick its files, or a zip of the folder, instead.',
+      );
+    }
+    return folder.toFilePath();
+  });
 
   /// Shows a save dialog for [bytes]. Returns where it was saved, or `null`
   /// when the player cancelled. On iOS this is the Files "Save to" sheet.

@@ -1,7 +1,7 @@
 /// Shows the slots of a save, optionally with checkboxes to pick some.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/save_models.dart';
 

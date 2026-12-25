@@ -23,9 +23,9 @@ import 'package:fantasian_sge/src/ui/screens/extract_screen.dart';
 import 'package:fantasian_sge/src/ui/screens/insert_screen.dart';
 import 'package:fantasian_sge/src/ui/theme/fantasian_theme.dart';
 import 'package:fantasian_sge/src/ui/widgets/decor.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import '../support/fixtures.dart';

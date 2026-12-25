@@ -2,7 +2,7 @@
 /// and a crystal blue, inspired by FANTASIAN's hand-built diorama world.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Named colours used across the app.
 abstract final class FantasianPalette {
