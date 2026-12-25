@@ -60,28 +60,34 @@ class _InsertScreenState extends State<InsertScreen> {
   FileDialogs get _dialogs => widget.dialogs;
 
   Future<void> _pickSource() async {
-    final List<String> paths = await _dialogs.pickFiles(title: 'Pick your Neo Dimension root.json');
-    if (paths.isNotEmpty) {
+    final List<String>? paths = await _controller.guardDialog<List<String>>(
+      () => _dialogs.pickFiles(title: 'Pick your Neo Dimension root.json'),
+    );
+    if (paths != null && paths.isNotEmpty) {
       await _controller.loadFiles(paths);
     }
   }
 
   Future<void> _buildZip() async {
-    final List<String> targets = await _dialogs.pickFiles(
-      title: 'Pick the target device\'s FANTASIAN zip or SaveDataEntity.sqlite (+ -wal, -shm)',
+    final List<String>? targets = await _controller.guardDialog<List<String>>(
+      () => _dialogs.pickFiles(
+        title: 'Pick the target device\'s FANTASIAN zip or SaveDataEntity.sqlite (+ -wal, -shm)',
+      ),
     );
-    if (targets.isEmpty) {
+    if (targets == null || targets.isEmpty) {
       return;
     }
     final Uint8List? bytes = await _controller.buildPatchedZip(targets);
     if (bytes == null) {
       return;
     }
-    final String? path = await _dialogs.saveBytes(
-      title: 'Save the patched FANTASIAN folder',
-      fileName: 'FANTASIAN-patched.zip',
-      bytes: bytes,
-      mimeType: 'application/zip',
+    final String? path = await _controller.guardDialog<String?>(
+      () => _dialogs.saveBytes(
+        title: 'Save the patched FANTASIAN folder',
+        fileName: 'FANTASIAN-patched.zip',
+        bytes: bytes,
+        mimeType: 'application/zip',
+      ),
     );
     if (path != null) {
       _controller.reportZipSaved(path);

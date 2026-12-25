@@ -57,6 +57,22 @@ abstract class TaskController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Runs a native dialog call and returns its result, or `null` if it
+  /// failed, in which case the error is shown in the banner.
+  ///
+  /// Dialogs run outside [runTask] on purpose: the busy flag would disable
+  /// the screen's buttons while the player is still choosing a file. Without
+  /// this, a failing dialog would end as an unhandled async error and the
+  /// button would simply appear to do nothing.
+  Future<T?> guardDialog<T>(Future<T> Function() dialog) async {
+    try {
+      return await dialog();
+    } on Object catch (error) {
+      showError(error);
+      return null;
+    }
+  }
+
   /// Runs [task] with the busy flag set, capturing any error for display.
   /// Returns `true` when the task completed without throwing.
   @protected

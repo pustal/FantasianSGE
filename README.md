@@ -88,6 +88,9 @@ form and can still open files the script produced.
 
 Requires Flutter 3.47 or newer.
 
+**For release binaries (signing, notarization, TestFlight, Windows and Steam
+Deck packaging), follow [docs/RELEASING.md](docs/RELEASING.md).**
+
 ```sh
 flutter pub get
 flutter run -d macos          # or: windows, linux, or an iOS device/simulator

@@ -82,7 +82,9 @@ run_checks() {
     return 0
   fi
   step "Static analysis"
-  flutter analyze || return 1
+  # --no-fatal-infos: warnings and errors still stop the build, but newer
+  # Flutter releases add deprecation notices (infos) that should not.
+  flutter analyze --no-fatal-infos || return 1
   step "Tests"
   flutter test || return 1
 }

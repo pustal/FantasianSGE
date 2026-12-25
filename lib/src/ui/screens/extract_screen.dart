@@ -56,24 +56,30 @@ class _ExtractScreenState extends State<ExtractScreen> {
   FileDialogs get _dialogs => widget.dialogs;
 
   Future<void> _pickSourceFiles() async {
-    final List<String> paths = await _dialogs.pickFiles(
-      title: 'Pick a FANTASIAN zip, SaveDataEntity.sqlite (+ -wal, -shm) or root.json',
+    final List<String>? paths = await _controller.guardDialog<List<String>>(
+      () => _dialogs.pickFiles(
+        title: 'Pick a FANTASIAN zip, SaveDataEntity.sqlite (+ -wal, -shm) or root.json',
+      ),
     );
-    if (paths.isNotEmpty) {
+    if (paths != null && paths.isNotEmpty) {
       await _controller.loadFiles(paths);
     }
   }
 
   Future<void> _pickSourceFolder() async {
-    final String? folder = await _dialogs.pickFolder(title: 'Pick the FANTASIAN save folder');
+    final String? folder = await _controller.guardDialog<String?>(
+      () => _dialogs.pickFolder(title: 'Pick the FANTASIAN save folder'),
+    );
     if (folder != null) {
       await _controller.loadFolder(folder);
     }
   }
 
   Future<void> _pickTemplate() async {
-    final List<String> paths = await _dialogs.pickFiles(title: 'Pick your Neo Dimension root.json');
-    if (paths.isNotEmpty) {
+    final List<String>? paths = await _controller.guardDialog<List<String>>(
+      () => _dialogs.pickFiles(title: 'Pick your Neo Dimension root.json'),
+    );
+    if (paths != null && paths.isNotEmpty) {
       await _controller.loadTemplate(paths.first);
     }
   }
@@ -86,11 +92,13 @@ class _ExtractScreenState extends State<ExtractScreen> {
       _controller.showError(error);
       return;
     }
-    final String? path = await _dialogs.saveBytes(
-      title: 'Save the Neo Dimension save',
-      fileName: SteamConstants.rootFileName,
-      bytes: bytes,
-      mimeType: 'application/json',
+    final String? path = await _controller.guardDialog<String?>(
+      () => _dialogs.saveBytes(
+        title: 'Save the Neo Dimension save',
+        fileName: SteamConstants.rootFileName,
+        bytes: bytes,
+        mimeType: 'application/json',
+      ),
     );
     if (path != null) {
       _controller.reportSaved(path);

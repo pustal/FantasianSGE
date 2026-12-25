@@ -1,2 +1,8 @@
 #include "../../Flutter/Flutter-Release.xcconfig"
 #include "Warnings.xcconfig"
+
+// Apple only notarizes apps signed with the hardened runtime, so it is on for
+// Release and Profile builds (this file is their project-level base). A Dart
+// AOT release build needs none of its exceptions (no JIT), and an ad-hoc
+// signed build still runs with it. Debug builds keep it off for the debugger.
+ENABLE_HARDENED_RUNTIME = YES

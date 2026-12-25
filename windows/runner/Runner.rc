@@ -92,9 +92,9 @@ BEGIN
             VALUE "CompanyName", "pustal" "\0"
             VALUE "FileDescription", "FantasianSGE" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "fantasian_sge" "\0"
+            VALUE "InternalName", "FantasianSGE" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 pustal. GPL-3.0." "\0"
-            VALUE "OriginalFilename", "fantasian_sge.exe" "\0"
+            VALUE "OriginalFilename", "FantasianSGE.exe" "\0"
             VALUE "ProductName", "FantasianSGE" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
