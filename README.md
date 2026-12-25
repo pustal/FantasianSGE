@@ -5,150 +5,275 @@
 <h1 align="center">FantasianSGE</h1>
 
 <p align="center">
-  Move your <b>FANTASIAN</b> progress between the Apple Arcade release (Mac, iPhone, iPad)<br>
+  Move your <b>FANTASIAN</b> progress between the <b>Apple Arcade</b> release (Mac, iPhone, iPad)<br>
   and <b>FANTASIAN Neo Dimension</b> on Steam, in both directions.
 </p>
 
 <p align="center">
-  <a href="https://ko-fi.com/pustal">Buy me a Ko-fi ☕</a>
+  <a href="https://ko-fi.com/pustal"><img src="https://img.shields.io/badge/Support%20me%20on-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white" alt="Support me on Ko-fi"></a>
+  <a href="https://github.com/pustal/FantasianSGE/releases"><img src="https://img.shields.io/github/v/release/pustal/FantasianSGE?label=Download" alt="Download"></a>
 </p>
 
-| Extract (Apple Arcade to Steam) | Insert, guided (Steam to Apple Arcade) | About (phone) |
+<p align="center">
+  <img src="docs/screenshots/extract_dark.png" width="48%" alt="Extracting an Apple Arcade save">
+  <img src="docs/screenshots/insert_guided_loaded_light.png" width="48%" alt="Inserting a Steam save back on a Mac">
+</p>
+
+---
+
+## Contents
+
+- [App or script?](#app-or-script)
+- [Before you start: back up](#before-you-start-back-up)
+- [Installing the app](#installing-the-app)
+- [Apple Arcade to Steam](#apple-arcade-to-steam)
+- [Steam to Apple Arcade](#steam-to-apple-arcade)
+- [Where the saves are](#where-the-saves-are)
+- [Using the original script](#using-the-original-script)
+- [Troubleshooting](#troubleshooting)
+- [Support the project](#support-the-project)
+
+## App or script?
+
+| | The app (recommended) | The script (`FantasianSGE.sh`) |
 |---|---|---|
-| ![Extract](docs/screenshots/extract_dark.png) | ![Insert](docs/screenshots/insert_guided_light.png) | ![About](docs/screenshots/about_phone_dark.png) |
+| Apple Arcade → Steam | ✅ | ✅ |
+| Steam → Apple Arcade | ✅ (on a Mac) | ❌ |
+| Runs on | macOS, Windows, Linux / Steam Deck, iPhone / iPad | macOS (Terminal) |
+| Pick which slots to move | ✅ | ❌ (all of them) |
+| Keep your existing Steam slots | ✅ (merge) | ❌ (replaces the file) |
+| Writes the format current Neo Dimension expects | ✅ (encrypted) | ⚠️ older, unencrypted format |
+| Backs up before changing anything | ✅ | ❌ |
 
-## What it does
+The script is the original version of this project, kept for anyone who prefers the
+Terminal. Neo Dimension has since moved to encrypted saves, so a file made by the
+script may not load in the current game. If that happens, open the script's
+`root.json` in the app's **Extract** tab and save it again: the app converts it.
 
-**Extract: Apple Arcade to Steam.** Reads the Apple Arcade save (`SaveDataEntity.sqlite`
-with its `-wal` and `-shm` files), lists every slot with its date, play time, gil and
-location, and writes a Neo Dimension `root.json` from the slots you pick. It can merge
-into your existing Steam save so the Steam slots you are not replacing stay intact, and on
-Windows or Steam Deck it can install the file into the game's save folder directly
-(backing up the old one first).
+## Before you start: back up
 
-**Insert: Steam to Apple Arcade.** Reads a Neo Dimension `root.json` and puts the slots
-you pick into the Apple Arcade game on a Mac. Two ways:
+The app backs up every save it changes, but a copy of your own costs nothing:
 
-- **Guided (iCloud-safe, recommended).** FANTASIAN syncs saves through iCloud, and iCloud
-  only uploads saves the game itself wrote; a file changed from outside gets replaced by
-  the cloud copy. So the app has the running game load your Steam slot from a temporary
-  copy, puts the Mac's own files back underneath, and you save in game. That save syncs
-  to your iPhone and iPad like any other.
-- **Direct write.** Writes the slots straight into the database. Use it only when
-  iCloud is off for the game or the Mac is offline.
+- **Apple Arcade (Mac):** copy the whole `FANTASIAN` save folder (see
+  [Where the saves are](#where-the-saves-are)) somewhere safe.
+- **Neo Dimension:** copy `root.json`.
 
-On other platforms the Insert tab can build a patched copy of a save folder (as a zip)
-for anyone restoring files by hand.
+Always quit the game before moving saves, unless the app tells you to start it.
 
-The original shell script, [`FantasianSGE.sh`](FantasianSGE.sh), is still here and
-untouched.
+## Installing the app
 
-## Platforms
+Download the build for your system from the
+**[Releases page](https://github.com/pustal/FantasianSGE/releases)**.
 
-| | Read Apple Arcade save in place | Write Apple Arcade save | Find/install Steam save | Convert picked files |
-|---|---|---|---|---|
-| macOS | ✅ | ✅ guided or direct | | ✅ |
-| Windows | | | ✅ | ✅ |
-| Linux / Steam Deck | | | ✅ | ✅ |
-| iOS / iPadOS | | | | ✅ via Files |
+### macOS
 
-### About iPhone and iPad
+1. Download the macOS zip, unzip it and drag **FantasianSGE.app** into
+   *Applications*.
+2. If the build is not notarized, macOS refuses to open it the first time ("damaged"
+   or "cannot be opened"; nothing is damaged). Either run this once in Terminal:
+   ```sh
+   xattr -dr com.apple.quarantine /Applications/FantasianSGE.app
+   ```
+   or try to open it, then go to *System Settings > Privacy & Security* and click
+   **Open Anyway**.
+3. The first time the app reads your save, macOS may ask whether FantasianSGE may
+   access data from other apps. Click **Allow**: FANTASIAN keeps its save inside its
+   own app folder.
 
-iOS keeps each app's files private, so no app can open FANTASIAN's save on an iPhone.
-The game syncs through iCloud, though, and the same Apple Arcade subscription covers the
-Mac version. The dependable route is: install FANTASIAN on a Mac signed in to the same
-Apple Account, launch it once so the save downloads, and run FantasianSGE there. Inserting
-works the same way in reverse: the guided insert's in-game save reaches the iPhone through
-iCloud. On iOS the app still converts files you bring to it through the Files app (a zip
-of the FANTASIAN folder, or a `root.json`).
+On an older Intel Mac where the app's icon bounces but no window appears, use the
+zip whose name ends in `-skia` instead.
 
-## Where the saves live
+### Windows
 
-| Release | Location |
+1. Download the Windows zip and extract it **with all its files** (the `.exe` needs
+   the DLLs and the `data` folder next to it).
+2. Run **FantasianSGE.exe**. If SmartScreen says "Windows protected your PC", click
+   **More info > Run anyway**.
+
+### Linux and Steam Deck
+
+1. On the Steam Deck, switch to **Desktop Mode** first.
+2. Download the Linux `.tar.gz`, extract it, and run `bundle/fantasian_sge`
+   (double-click it, or `./bundle/fantasian_sge` in a terminal).
+3. Optional: right-click it and **Add to Steam** to launch it from Game Mode.
+
+### iPhone and iPad
+
+iOS does not let any app read another app's files, so no app can reach FANTASIAN's
+save on an iPhone. You don't need it to, though: FANTASIAN syncs its saves through
+iCloud, and your Apple Arcade subscription includes the **Mac** version. Install
+FANTASIAN on a Mac signed in to the same Apple Account, open it once so your save
+downloads, and use FantasianSGE on the Mac. Anything you insert there reaches your
+iPhone through iCloud the same way.
+
+## Apple Arcade to Steam
+
+<p align="center">
+  <img src="docs/screenshots/extract_merge_light.png" width="70%" alt="The Extract tab, merging into an existing Steam save">
+</p>
+
+### 1. Get your Apple Arcade save into the app
+
+Open the **Extract** tab.
+
+- **On the Mac where you play:** click **Use this Mac's save**.
+- **On another computer:** copy the whole `FANTASIAN` folder from the Mac (or a zip of
+  it), then click **Choose folder…** or **Choose files or zip…**. Copy the whole folder,
+  not just `SaveDataEntity.sqlite`: your latest progress lives in the
+  `SaveDataEntity.sqlite-wal` file beside it.
+
+Your slots appear with their date, play time, gil and location. Untick any you don't
+want to bring across.
+
+### 2. Keep your Steam progress (optional)
+
+If you already play Neo Dimension and want to keep slots you made there, switch on
+**Merge into an existing Neo Dimension save**. On Windows and the Steam Deck the app
+finds your save by itself; otherwise click **Choose root.json…**. Slots that will be
+overwritten are marked **replaced**; every other Steam slot stays as it is.
+
+Without merging, the app makes a new save holding only your Apple Arcade slots.
+
+### 3. Create the Steam save
+
+- **Save root.json…** saves the new file wherever you choose. Close Neo Dimension,
+  back up the `root.json` already in its save folder, and put the new one in its
+  place (see [Where the saves are](#where-the-saves-are)).
+- **Install into Neo Dimension** (Windows and Steam Deck, when merging into the save
+  the app found) does that for you and keeps a backup next to it as
+  `root.json.backup_<date>`.
+
+Start Neo Dimension and load your slot. If the game has never saved on this PC, start
+a new game and save once first, so its save folder exists.
+
+## Steam to Apple Arcade
+
+This direction needs a **Mac** with FANTASIAN installed, and the game must have saved
+on that Mac at least once. Get your `root.json` from the PC or Steam Deck (see
+[Where the saves are](#where-the-saves-are)) onto the Mac first.
+
+1. Open the **Insert** tab, click **Choose root.json…** and tick the slots to bring
+   across. Slots marked **replaces Mac slot** will overwrite the Mac's slot with the
+   same number.
+2. Choose how to put it in:
+
+### Guided (recommended)
+
+FANTASIAN syncs through iCloud, and iCloud only keeps saves the game itself made. A
+save copied into place from outside gets replaced by the cloud copy. So the guided
+method lets the game load your Steam slot and then has *you* save it in the game.
+The app tells you what to do at each step:
+
+| | You do | Then click |
+|---|---|---|
+| 1 | Quit FANTASIAN. | **Quit FANTASIAN, then start** (the app backs up your save) |
+| 2 | Start FANTASIAN and stay on the main menu. | **Game is on the main menu** |
+| 3 | Open **Load**, pick your Steam slot and let it load. Don't quit. | **Slot is loaded** |
+| 4 | Save at a save point, in an empty slot if you have one. If the Load screen looks empty or old, ignore it. | **I saved in game** |
+
+<p align="center">
+  <img src="docs/screenshots/insert_done_light.png" width="70%" alt="The guided insert, finished">
+</p>
+
+Then quit and reopen FANTASIAN to check. If it asks **Confirm Save Data**, pick the
+newest copy. Your iPhone and iPad get the save through iCloud.
+
+Changed your mind halfway? **Stop and put my files back** restores the Mac's own save
+files at any step.
+
+### Direct write
+
+Writes the slots straight into the Mac's save, in one click (**Quit FANTASIAN, then
+write**). Only use it when iCloud is off for FANTASIAN or the Mac is offline; otherwise
+iCloud may replace it with the cloud copy the next time the game starts.
+
+Both methods back up the Mac's save folder to `~/Documents/FantasianSGE Backups` first.
+
+## Where the saves are
+
+| Game | Save location |
 |---|---|
-| Apple Arcade (macOS) | `~/Library/Containers/com.mistwalkercorp.fantasian/Data/Library/Application Support/FANTASIAN/` |
-| Neo Dimension (Windows) | `Documents\My Games\FANTASIAN Neo Dimension\Steam\<steam id>\_data\root.json` |
-| Neo Dimension (Steam Deck) | `~/.local/share/Steam/steamapps/compatdata/2844850/pfx/drive_c/users/steamuser/Documents/My Games/FANTASIAN Neo Dimension/Steam/<steam id>/_data/root.json` |
+| Apple Arcade, Mac | `~/Library/Containers/com.mistwalkercorp.fantasian/Data/Library/Application Support/FANTASIAN/` |
+| Neo Dimension, Windows | `Documents\My Games\FANTASIAN Neo Dimension\Steam\<steam id>\_data\root.json` |
+| Neo Dimension, Steam Deck / Linux | `~/.local/share/Steam/steamapps/compatdata/2844850/pfx/drive_c/users/steamuser/Documents/My Games/FANTASIAN Neo Dimension/Steam/<steam id>/_data/root.json` |
 
-`GameData0` is the autosave; `GameData1` to `GameData10` are Slots 1 to 10.
+`<steam id>` is a long number, one folder per Steam account that played.
 
-## How the formats differ
+To open the Mac folder in Finder: *Go > Go to Folder…* (⇧⌘G) and paste the path.
 
-| | Apple Arcade | Neo Dimension |
-|---|---|---|
-| File | `SaveDataEntity.sqlite` (Core Data), table `ZGAMEDATAENTITY`, column `ZDATA` | `_data/root.json` |
-| Container | zlib-compressed `{"records":[{"path","dataString"}]}` | `{"dataString":"{\"records\":[{\"path\",\"encryptedString\"}]}", ...}` |
-| Each slot | plain JSON | AES-128-CBC + PKCS#7, then base64 |
+Slot names: `GameData0` is the **autosave** and `GameData1` to `GameData10` are
+**Slots 1 to 10**, as on the game's Load screen.
 
-The slot JSON inside is the same in both. FantasianSGE 0.1 (the script) wrote the slots
-unencrypted, which the current Neo Dimension no longer reads; the app writes the encrypted
-form and can still open files the script produced.
+## Using the original script
 
-## Building
+`FantasianSGE.sh` reads the Apple Arcade save on your Mac and writes a `root.json` for
+Neo Dimension. It takes every slot and replaces the whole Steam save. See
+[App or script?](#app-or-script) for what it does not do.
 
-Requires Flutter 3.47 or newer.
+1. Quit FANTASIAN.
+2. Open **Terminal** and install Apple's command-line tools, which provide `python3`
+   (if they are already installed, it says so):
+   ```sh
+   xcode-select --install
+   ```
+3. Go to the folder with the script, make it executable and run it:
+   ```sh
+   cd ~/Downloads
+   chmod +x FantasianSGE.sh
+   ./FantasianSGE.sh
+   ```
+4. It writes `root.json` in that folder. Close Neo Dimension, back up its current
+   `root.json`, and copy the new one over it (see
+   [Where the saves are](#where-the-saves-are)). If the game has never saved on that PC,
+   start a new game and save once first.
 
-**For release binaries (signing, notarization, TestFlight, Windows and Steam
-Deck packaging), follow [docs/RELEASING.md](docs/RELEASING.md).**
+If the script cannot find your save, copy the script into the `FANTASIAN` save folder,
+open the script in a text editor and change the `DATABASE_PATH=` line to
+`DATABASE_PATH="./SaveDataEntity.sqlite"`, then run it from there.
 
-```sh
-flutter pub get
-flutter run -d macos          # or: windows, linux, or an iOS device/simulator
-flutter build macos --release
-```
+If Neo Dimension does not load the file, open it in the app's **Extract** tab and
+save it again: the app writes the format the current game expects.
 
-### Test builds for macOS and iOS
+## Troubleshooting
 
-On a Mac with Xcode, these scripts run `flutter analyze` and `flutter test`,
-build, and put the artifacts in `build/dist/` with a *READ ME FIRST* beside each.
-The build time is compiled in and shown on the About screen, so two builds of the
-same version can be told apart.
+**"There is no FANTASIAN save in this database… its -wal file was not next to it."**
+You copied only `SaveDataEntity.sqlite`. Copy the whole `FANTASIAN` folder (or zip it),
+or pick the `.sqlite` together with its `-wal` and `-shm` files.
 
-```sh
-tool/build_apple.sh                  # macOS app + iOS Simulator app
-tool/build_apple.sh --device         # ...plus an unsigned iOS .ipa
-tool/build_macos_unsigned.sh         # macOS only (ad-hoc signed; a Skia copy for older Intel Macs)
-tool/build_ios_test.sh               # iOS Simulator only
-tool/build_ios_test.sh --device      # unsigned .ipa, to re-sign with Sideloadly/AltStore
-```
+**"There is no FANTASIAN save on this Mac yet."** Start FANTASIAN on this Mac, save once,
+quit, and try again. The game needs a save of its own before it can receive one.
 
-Add `--skip-checks` to skip analyze and tests; anything after the options is passed
-to `flutter build`.
+**"Quit FANTASIAN first" / "FANTASIAN is not running."** The app checks the game at each
+step. Do what the message says and click the same button again; nothing was changed.
 
-- **macOS:** the app sandbox is turned off (see `macos/Runner/*.entitlements`) because
-  the app must reach another app's container and check whether the game is running. The
-  first time it touches the save folder, macOS may ask to allow access to data from other
-  apps. Distribute it as a notarised download, not through the Mac App Store.
-- **iOS:** open `ios/Runner.xcworkspace` in Xcode, choose your team, and run.
-- **Icons:** the logo is generated by `tool/generate_logo.py`; `tool/render_icons.sh`
-  renders every platform's icons from it.
+**The Mac's slot came back after I used Direct write.** iCloud replaced it with the
+cloud copy. Use the Guided method.
 
-### Tests
+**A file or folder dialog doesn't open.** The app shows the reason in a red box.
+Please [open an issue](https://github.com/pustal/FantasianSGE/issues) with that text.
 
-```sh
-flutter analyze
-flutter test
-# Optional cross-check against the Python Fantasian-Save-Transfer tool:
-FANTASIAN_REF_TOOL=/path/to/fantasian.py flutter test test/interop
-# Refresh the README screenshots:
-SCREENSHOTS=1 flutter test test/ui --update-goldens
-```
+**I want my old save back.**
+- *Mac:* quit FANTASIAN, open `~/Documents/FantasianSGE Backups`, and copy the
+  `SaveDataEntity.sqlite` files from the backup you want into the `FANTASIAN` save
+  folder, replacing the ones there.
+- *Neo Dimension:* rename `root.json.backup_<date>` back to `root.json`.
 
-The tests cover the AES implementation against NIST vectors, reading live saves whose
-progress only exists in the `-wal`, never modifying files that are only read, merges,
-the guided insert end to end, and byte-identical output with the reference Python tool.
+Before playing many hours on a moved save, load it and check it in the game.
 
-## Project layout
+## Support the project
 
-```
-lib/
-  main.dart
-  src/core/        save formats, file handling, transfer procedures (no Flutter)
-  src/ui/          theme, widgets, controllers, screens
-test/              unit, widget and interop tests
-tool/              logo and icon generation
-FantasianSGE.sh    the original script
-```
+If FantasianSGE saved your progress, please consider
+**[buying me a Ko-fi](https://ko-fi.com/pustal)** ☕. Bug reports and ideas are
+welcome in [Issues](https://github.com/pustal/FantasianSGE/issues).
+
+<p align="center">
+  <img src="docs/screenshots/about_phone_dark.png" width="240" alt="FantasianSGE on a phone">
+</p>
+
+## For developers
+
+Building, tests and the save formats: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+Release binaries (signing, notarization, packaging): [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Thanks
 
@@ -159,9 +284,7 @@ FantasianSGE.sh    the original script
 - [RobThePCGuy/Fantasian-Save-Transfer](https://github.com/RobThePCGuy/Fantasian-Save-Transfer),
   whose research into iCloud, the slot layout and the guided insert this app follows.
 
-If this helped you, please consider [buying me a Ko-fi](https://ko-fi.com/pustal).
-
 ## License
 
-GPL-3.0, see [LICENSE](LICENSE). Not affiliated with Mistwalker, Square Enix or Apple.
-Back up your saves, and check a moved save in game before playing on.
+GPL-3.0, see [LICENSE](LICENSE). FantasianSGE is a fan project, not affiliated with
+Mistwalker, Square Enix or Apple.

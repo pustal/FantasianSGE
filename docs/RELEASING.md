@@ -2,7 +2,7 @@
 
 This is the full procedure for producing FantasianSGE binaries you can hand to
 other people, platform by platform. For quick test builds, `tool/build_apple.sh`
-(see the README) is enough; this document is for real releases.
+(see [DEVELOPMENT.md](DEVELOPMENT.md)) is enough; this document is for real releases.
 
 Flutter does not cross-compile desktop apps, so each binary is built on its own
 operating system:

@@ -55,6 +55,9 @@ class ExtractController extends TaskController {
   /// This Mac's Apple Arcade save folder, if it exists.
   String? get macFolder => _macFolder;
 
+  /// [path] in the form shown to the player (see [SaveLocations.displayPath]).
+  String displayPath(String path) => _locations.displayPath(path);
+
   /// Where the Mac save folder lives, for help text.
   String get macFolderHint => _locations.macSaveFolderHint();
 
@@ -157,7 +160,7 @@ class ExtractController extends TaskController {
         MessageTone.success,
         'Saved ${SteamConstants.rootFileName}',
         detail:
-            '$path\n\n$where\n'
+            '${displayPath(path)}\n\n$where\n'
             r'Windows: Documents\My Games\FANTASIAN Neo Dimension\Steam\<steam id>\_data\'
             '\nSteam Deck: ~/.local/share/Steam/steamapps/compatdata/${SteamConstants.appId}/pfx/'
             'drive_c/users/steamuser/Documents/My Games/FANTASIAN Neo Dimension/Steam/<steam id>/_data/',
@@ -181,7 +184,7 @@ class ExtractController extends TaskController {
         'Installed into Neo Dimension',
         detail:
             'Start the game and load the slot to check it before playing on.\n'
-            'Your previous save was backed up to:\n$backup',
+            'Your previous save was backed up to:\n${displayPath(backup)}',
       ),
     );
   });

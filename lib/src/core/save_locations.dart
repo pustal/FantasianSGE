@@ -47,6 +47,21 @@ final class SaveLocations {
     return p.join(home, 'Documents', 'FantasianSGE Backups');
   }
 
+  /// [path] as shown to the player: on macOS and Linux a path inside the home
+  /// folder is written `~/...`, which is shorter and keeps the account name
+  /// out of screenshots players share when asking for help. Windows paths are
+  /// left as they are, since `~` means nothing there.
+  String displayPath(String path) {
+    final String? home = _env['HOME'];
+    if (_platform == 'windows' || home == null || home.isEmpty) {
+      return path;
+    }
+    if (path == home) {
+      return '~';
+    }
+    return p.isWithin(home, path) ? p.join('~', p.relative(path, from: home)) : path;
+  }
+
   /// The path the Mac save folder would have, whether or not it exists. Shown
   /// in help text.
   String macSaveFolderHint() =>

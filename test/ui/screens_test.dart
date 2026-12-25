@@ -130,7 +130,8 @@ void main() {
   });
 
   testWidgets('phone layout uses a bottom bar and fits the About tab', (WidgetTester tester) async {
-    tester.view.physicalSize = const Size(390, 1500);
+    // An iPhone-sized window (logical points), as players will see it.
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.view.reset);
@@ -179,6 +180,49 @@ void main() {
     await screenshot('extract_dark.png');
   });
 
+  testWidgets('extract: merging into a Steam save marks the slots it replaces', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1000, 1750);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final ExtractController controller = ExtractController(locations: macLocations());
+    await tester.runAsync(() async {
+      await writeArcadeDatabase(macSaveFolder());
+      // An existing Steam save with the autosave and Slot 7.
+      final String root = p.join(home.path, 'root.json');
+      final String json = SaveTransfer()
+          .buildSteamRoot(
+            LoadedSave(
+              origin: SaveOrigin.appleArcade,
+              sourceDescription: 'steam',
+              records: <SaveRecord>[
+                SaveRecord(
+                  path: 'Data/GameData0.json',
+                  plaintext: makeSlot(playSeconds: 7200, money: 1200, mapId: 'NewTownEn', date: '2026/12/01 20:15:03'),
+                ),
+                SaveRecord(
+                  path: 'Data/GameData7.json',
+                  plaintext: makeSlot(playSeconds: 9000, money: 2400, mapId: 'NewTownEn', date: '2026/12/02 22:40:11'),
+                ),
+              ],
+            ),
+            <String>{'Data/GameData0.json', 'Data/GameData7.json'},
+          )
+          .json;
+      await File(root).writeAsString(json);
+      await controller.discover();
+      await controller.loadMacSave();
+      await controller.setMerge(true);
+      await controller.loadTemplate(root);
+    });
+    await tester.pumpWidget(frame(ExtractScreen(controller: controller), brightness: Brightness.light));
+    await tester.pumpAndSettle();
+
+    expect(controller.willReplace, <String>{'Data/GameData0.json'});
+    expect(find.text('replaced'), findsOneWidget);
+    await screenshot('extract_merge_light.png');
+  });
+
   testWidgets('insert: guided procedure walks through every step', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1000, 1700);
     tester.view.devicePixelRatio = 1;
@@ -214,12 +258,17 @@ void main() {
 
     game.running = true; // the player starts FANTASIAN
     await tester.runAsync(controller.advanceGuided); // swap in
+    await tester.pumpAndSettle();
     expect(controller.error, isNull);
+    expect(find.text('Slot is loaded'), findsOneWidget);
+    await screenshot('insert_guided_loaded_light.png');
+
     await tester.runAsync(controller.advanceGuided); // swap back
     await tester.runAsync(controller.advanceGuided); // finish
     await tester.pumpAndSettle();
     expect(controller.error, isNull);
     expect(find.textContaining('The save now belongs to this Mac'), findsOneWidget);
+    await screenshot('insert_done_light.png');
     // This Mac's own files are back in place after the procedure.
     expect(controller.macSave?.records, hasLength(4));
   });

@@ -168,7 +168,8 @@ class _InsertScreenState extends State<InsertScreen> {
       enabled: _controller.hasSelection,
       title: 'Put it into FANTASIAN on this Mac',
       description: hasMacSave
-          ? 'Your Mac save folder is backed up to ${_controller.backupRoot} before anything changes.'
+          ? 'Your Mac save folder is backed up to ${_controller.displayPath(_controller.backupRoot)} '
+                'before anything changes.'
           : 'FANTASIAN has not saved on this Mac yet. Start the game, save once, quit, '
                 'then come back: the game needs a database of its own.',
       child: Column(

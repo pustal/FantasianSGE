@@ -207,7 +207,7 @@ class _ExtractScreenState extends State<ExtractScreen> {
                 decoration: const InputDecoration(labelText: 'Neo Dimension save on this computer'),
                 items: <DropdownMenuItem<String>>[
                   for (final String root in _controller.steamRoots)
-                    DropdownMenuItem<String>(value: root, child: Text(root, overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem<String>(value: root, child: Text(_controller.displayPath(root), overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (String? value) => value == null ? null : _controller.loadTemplate(value),
               ),
@@ -224,7 +224,7 @@ class _ExtractScreenState extends State<ExtractScreen> {
             if (template != null) ...<Widget>[
               const SizedBox(height: 12),
               Text(
-                'Merging into ${_controller.templatePath ?? template.sourceDescription}',
+                'Merging into ${_controller.displayPath(_controller.templatePath ?? template.sourceDescription)}',
                 style: Theme.of(context).textTheme.labelMedium,
               ),
               const SizedBox(height: 8),

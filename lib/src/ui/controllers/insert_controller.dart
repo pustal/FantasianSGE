@@ -60,6 +60,9 @@ class InsertController extends TaskController {
   /// What is currently in this Mac's save, for the "will replace" chips.
   LoadedSave? get macSave => _macSave;
 
+  /// [path] in the form shown to the player (see [SaveLocations.displayPath]).
+  String displayPath(String path) => _locations.displayPath(path);
+
   /// Where the Mac save folder lives, for help text.
   String get macFolderHint => _locations.macSaveFolderHint();
 
@@ -156,7 +159,7 @@ class InsertController extends TaskController {
             detail:
                 'Quit and relaunch FANTASIAN to check. If it asks "Confirm Save Data", '
                 'pick the newest copy. iCloud will carry it to your iPhone or iPad.\n'
-                'Backup: ${procedure.backupPath}',
+                'Backup: ${displayPath(procedure.backupPath ?? backupRoot)}',
           ),
         );
         _guided = null;
@@ -177,7 +180,7 @@ class InsertController extends TaskController {
         ResultMessage(
           MessageTone.info,
           'Stopped. This Mac\'s own save files are in place.',
-          detail: 'A full backup is at ${procedure.backupPath}',
+          detail: 'A full backup is at ${displayPath(procedure.backupPath ?? backupRoot)}',
         ),
       );
     }
@@ -199,7 +202,7 @@ class InsertController extends TaskController {
         detail:
             'Start FANTASIAN and load the slot. If iCloud is on for the game it may '
             'replace this with the cloud copy; use the guided method in that case.\n'
-            'Backup: ${result.backupPath}',
+            'Backup: ${displayPath(result.backupPath)}',
       ),
     );
   });
@@ -221,7 +224,7 @@ class InsertController extends TaskController {
         MessageTone.success,
         'Saved the patched FANTASIAN folder.',
         detail:
-            '$path\n\nWith the game closed on the target device, replace the three '
+            '${displayPath(path)}\n\nWith the game closed on the target device, replace the three '
             'SaveDataEntity.sqlite files in its FANTASIAN folder with these.',
       ),
     );
