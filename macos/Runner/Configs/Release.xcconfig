@@ -1,8 +1,15 @@
 #include "../../Flutter/Flutter-Release.xcconfig"
 #include "Warnings.xcconfig"
 
-// Apple only notarizes apps signed with the hardened runtime, so it is on for
-// Release and Profile builds (this file is their project-level base). A Dart
-// AOT release build needs none of its exceptions (no JIT), and an ad-hoc
-// signed build still runs with it. Debug builds keep it off for the debugger.
-ENABLE_HARDENED_RUNTIME = YES
+// The hardened runtime is deliberately NOT switched on here.
+//
+// It enforces library validation: the app may only load frameworks signed by
+// its own team. An ad-hoc build (CODE_SIGN_IDENTITY = "-", no team) has no
+// team, so with the hardened runtime macOS refuses Flutter's own framework at
+// launch ("mapping process and mapped file have different Team IDs"). That
+// broke the first 1.1.0 build.
+//
+// Notarized builds still need it, and get it at signing time, when every part
+// of the app carries the same Developer ID team: `codesign --options runtime`
+// in docs/RELEASING.md, or the Hardened Runtime capability added in Xcode for
+// a Developer ID archive.

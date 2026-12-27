@@ -81,10 +81,14 @@ or every user meets a "damaged / cannot be opened" warning.
 
 You need a **Developer ID Application** certificate. Create it once in Xcode:
 *Settings > Accounts > (your Apple ID) > Manage Certificates > + > Developer ID
-Application*. The hardened runtime that notarization requires is already
-switched on for Release builds (`macos/Runner/Configs/Release.xcconfig`).
+Application*.
 
-**Option A: through Xcode (simplest, signs + notarizes + staples for you)**
+Notarization also requires the **hardened runtime**. It is *not* on in the project,
+because an ad-hoc build with it refuses to load its own frameworks and quits at
+launch. Option B below adds it while signing (`--options runtime`), which is why it
+is the recommended route. For Option A, add it in Xcode for the archive only.
+
+**Option A: through Xcode (signs, notarizes and staples for you)**
 
 1. Build once from the command line so Flutter generates its files, with the
    build stamp:
@@ -94,6 +98,9 @@ switched on for Release builds (`macos/Runner/Configs/Release.xcconfig`).
 2. `open macos/Runner.xcworkspace`.
 3. Select the **Runner** target > *Signing & Capabilities*, and pick your **Team**
    (keep *Automatically manage signing* on).
+   Then click **+ Capability > Hardened Runtime**. Don't commit that change:
+   `tool/build_macos_unsigned.sh` refuses to build while it is on, since the
+   unsigned build would not open with it.
 4. Choose *Any Mac* as the destination, then *Product > Archive*.
    Xcode builds the Release configuration again; the `--dart-define` from step 1
    is kept because Flutter stores it in `macos/Flutter/ephemeral/`.
@@ -105,7 +112,7 @@ switched on for Release builds (`macos/Runner/Configs/Release.xcconfig`).
    ditto -c -k --sequesterRsrc --keepParent FantasianSGE.app FantasianSGE-1.1.0-macos.zip
    ```
 
-**Option B: entirely from the command line (good for scripting)**
+**Option B: entirely from the command line (recommended; easy to script)**
 
 One-time: store notary credentials in your keychain. Use an *app-specific
 password* from appleid.apple.com, and your Team ID from the developer portal:

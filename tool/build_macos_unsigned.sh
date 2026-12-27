@@ -59,6 +59,19 @@ step "flutter build macos --release ($BUILD_STAMP) $*"
 flutter build macos --release "$STAMP_DEFINE" "$@"
 [[ -d "$APP" ]] || die "The build reported success but $APP is not there."
 
+# An ad-hoc build must not have the hardened runtime: it would refuse to load
+# its own (team-less) frameworks and quit at launch with "Library not loaded:
+# FlutterMacOS ... different Team IDs". codesign --verify does not catch that,
+# because the signatures themselves are valid. See Release.xcconfig.
+# Captured first, then matched: `grep -q` in a pipe can exit before codesign
+# finishes, and pipefail would then report a false failure.
+SIGNATURE_INFO="$(codesign --display --verbose=2 "$APP" 2>&1 || true)"
+if grep -q '^CodeDirectory.*flags=.*runtime' <<< "$SIGNATURE_INFO"; then
+  die "This ad-hoc build has the hardened runtime switched on, so it would not open.
+       Remove ENABLE_HARDENED_RUNTIME (or the Hardened Runtime capability in Xcode)
+       for unsigned builds; it belongs only to Developer ID builds (docs/RELEASING.md)."
+fi
+
 step "Making the Skia variant"
 # ditto rather than cp -a: bundle frameworks are symlinks with extended
 # attributes, and ditto is the copy that reliably keeps both.
