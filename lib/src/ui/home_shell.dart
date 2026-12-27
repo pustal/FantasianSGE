@@ -5,15 +5,18 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/save_locations.dart';
+import '../core/save_models.dart';
 import '../core/save_transfer.dart';
+import 'controllers/editor_controller.dart';
 import 'controllers/extract_controller.dart';
 import 'controllers/insert_controller.dart';
 import 'screens/about_screen.dart';
+import 'screens/editor_screen.dart';
 import 'screens/extract_screen.dart';
 import 'screens/insert_screen.dart';
 import 'widgets/decor.dart';
 
-/// Hosts the Extract, Insert and About tabs.
+/// Hosts the Extract, Insert, Edit and About tabs.
 class HomeShell extends StatefulWidget {
   /// Creates the shell. [locations] and [transfer] default to the real
   /// machine; tests pass stand-ins so they never touch a real save.
@@ -45,26 +48,42 @@ class _HomeShellState extends State<HomeShell> {
     locations: widget.locations,
     transfer: widget.transfer,
   );
+  late final EditorController _editor = EditorController(
+    locations: widget.locations,
+    transfer: widget.transfer,
+  );
+
+  /// Position of the Insert tab, where "Put into Apple Arcade…" goes.
+  static const int _insertTab = 1;
 
   @override
   void initState() {
     super.initState();
     _extract.discover();
     _insert.discover();
+    _editor.discover();
   }
 
   @override
   void dispose() {
     _extract.dispose();
     _insert.dispose();
+    _editor.dispose();
     super.dispose();
   }
 
   static const List<(IconData, IconData, String)> _destinations = <(IconData, IconData, String)>[
     (Icons.upload_outlined, Icons.upload, 'Extract'),
     (Icons.download_outlined, Icons.download, 'Insert'),
+    (Icons.edit_note_outlined, Icons.edit_note, 'Edit'),
     (Icons.info_outline, Icons.info, 'About'),
   ];
+
+  /// Gives an edited save to the Insert tab and switches to it.
+  void _sendToInsert(LoadedSave edited) {
+    _insert.useEditedSave(edited);
+    setState(() => _index = _insertTab);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +95,7 @@ class _HomeShellState extends State<HomeShell> {
         children: <Widget>[
           ExtractScreen(controller: _extract),
           InsertScreen(controller: _insert),
+          EditorScreen(controller: _editor, onSendToInsert: _sendToInsert),
           const AboutScreen(),
         ],
       ),

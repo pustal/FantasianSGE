@@ -13,12 +13,15 @@ library;
 import 'dart:io';
 
 import 'package:fantasian_sge/main.dart';
+import 'package:fantasian_sge/src/core/editor/slot_document.dart';
 import 'package:fantasian_sge/src/core/save_loader.dart';
 import 'package:fantasian_sge/src/core/save_locations.dart';
 import 'package:fantasian_sge/src/core/save_models.dart';
 import 'package:fantasian_sge/src/core/save_transfer.dart';
+import 'package:fantasian_sge/src/ui/controllers/editor_controller.dart';
 import 'package:fantasian_sge/src/ui/controllers/extract_controller.dart';
 import 'package:fantasian_sge/src/ui/controllers/insert_controller.dart';
+import 'package:fantasian_sge/src/ui/screens/editor_screen.dart';
 import 'package:fantasian_sge/src/ui/screens/extract_screen.dart';
 import 'package:fantasian_sge/src/ui/screens/insert_screen.dart';
 import 'package:fantasian_sge/src/ui/theme/fantasian_theme.dart';
@@ -221,6 +224,71 @@ void main() {
     expect(controller.willReplace, <String>{'Data/GameData0.json'});
     expect(find.text('replaced'), findsOneWidget);
     await screenshot('extract_merge_light.png');
+  });
+
+  testWidgets('editor: typed edits are saved over the opened root.json, with a backup',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1000, 1900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final String root = p.join(home.path, 'root.json');
+    final EditorController controller = EditorController(
+      locations: SaveLocations(platform: 'linux', environment: <String, String>{'HOME': home.path}),
+    );
+    LoadedSave? sentToInsert;
+    await tester.runAsync(() async {
+      final String json = SaveTransfer()
+          .buildSteamRoot(
+            LoadedSave(origin: SaveOrigin.appleArcade, sourceDescription: 'fixture', records: arcadeSlots),
+            arcadeSlots.map((SaveRecord r) => r.path).toSet(),
+          )
+          .json;
+      await File(root).writeAsString(json);
+      await controller.loadSteamRoot(root);
+    });
+    await tester.pumpWidget(
+      frame(EditorScreen(controller: controller, onSendToInsert: (LoadedSave s) => sentToInsert = s)),
+    );
+    await tester.pumpAndSettle();
+
+    // The autosave opens first; type new gil and a new potion count.
+    expect(find.text('Edit Autosave'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Gil'), '7777777');
+    await tester.enterText(find.widgetWithText(TextField, 'Count').first, '99');
+    await tester.pumpAndSettle();
+    expect(controller.totalChanges, 2);
+    expect(find.text('was 35,868'), findsOneWidget);
+    // Story items are shown but locked.
+    await tester.tap(find.text('Key items'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    await tester.tap(find.text('Recovery'));
+    await tester.pumpAndSettle();
+    await screenshot('editor_dark.png');
+
+    // On Linux there is no Apple Arcade game to send to.
+    expect(find.text('Put into Apple Arcade…'), findsNothing);
+    controller.sendToInsert((LoadedSave s) => sentToInsert = s);
+    expect(sentToInsert?.origin, SaveOrigin.edited);
+
+    await tester.runAsync(controller.saveOverOpened);
+    await tester.pumpAndSettle();
+    expect(controller.error, isNull);
+    expect(find.textContaining('Saved over root.json'), findsOneWidget);
+    expect(controller.totalChanges, 0);
+
+    // On disk: the edit is there, encrypted, and a backup of the old file sits beside it.
+    final LoadedSave saved = (await tester.runAsync(() => SaveLoader().loadSteamFile(root)))!;
+    expect(saved.origin, SaveOrigin.neoDimension);
+    final SlotDocument autosave =
+        SlotDocument.parse(saved.records.firstWhere((SaveRecord r) => r.slotNumber == 0));
+    expect(autosave.money, 7777777);
+    expect(autosave.itemById('Item_Recover_PotionS')?.count, 99);
+    expect(
+      home.listSync().whereType<File>().where((File f) => p.basename(f.path).startsWith('root.json.backup_')),
+      hasLength(1),
+    );
   });
 
   testWidgets('insert: guided procedure walks through every step', (WidgetTester tester) async {

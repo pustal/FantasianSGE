@@ -16,7 +16,11 @@ enum SaveOrigin {
 
   /// A `root.json` written by FantasianSGE 0.1 (the original shell script),
   /// which holds the Apple Arcade records unencrypted.
-  legacyScript('FantasianSGE 0.1 root.json');
+  legacyScript('FantasianSGE 0.1 root.json'),
+
+  /// A save changed in the Edit tab, still in memory. It can be saved as a
+  /// Neo Dimension root.json or handed to the Insert tab.
+  edited('Edited in FantasianSGE');
 
   const SaveOrigin(this.label);
 

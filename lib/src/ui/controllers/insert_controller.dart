@@ -107,6 +107,28 @@ class InsertController extends TaskController {
     _setSource(await _loader.loadFiles(paths));
   });
 
+  /// Takes a save edited in the Edit tab as step 1's source, so the guided
+  /// or direct insert can put it into the Apple Arcade game. Ignored while a
+  /// guided insert is running, whose slots must not change under it.
+  void useEditedSave(LoadedSave edited) {
+    if (_guided != null) {
+      showError(
+        const SaveException('Finish or stop the guided insert before bringing in an edited save.'),
+      );
+      return;
+    }
+    clearMessages();
+    _setSource(edited);
+    report(
+      ResultMessage(
+        MessageTone.info,
+        'Edited save loaded from the Edit tab.',
+        detail: 'Tick the slots to put into Apple Arcade, then follow step 2.',
+      ),
+    );
+    notifyListeners();
+  }
+
   /// Ticks or unticks one slot.
   void toggle(String path) {
     if (_guided != null) {

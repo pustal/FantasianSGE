@@ -90,6 +90,32 @@ docs/              this file, the release guide, README screenshots
 FantasianSGE.sh    the original script
 ```
 
+## The save editor
+
+`lib/src/core/editor/` holds it, with no Flutter imports:
+
+- `json_patch.dart` locates one value in JSON text by path and replaces just those
+  characters. The game writes floats with C#'s 17 significant digits
+  (`4.9751200675964359`), which `jsonEncode` would print differently, so sections are
+  never decoded and re-encoded: only edited values change.
+- `slot_document.dart` reads a slot (gil, characters, inventory) and applies
+  `SlotEdits`, then parses the result again and checks every edit landed before
+  returning it.
+- `item_catalog.dart` derives categories and readable names from item IDs. The game's
+  display names are in its own data files, which the app does not have.
+- `save_editing.dart` applies edits across slots and builds the Neo Dimension output.
+
+Values are limited to 0 to 2,147,483,647 (the game's counters are C# `int`s). Story
+items (`Item_Key_*`, `Item_Quest_*`, `Item_Gate_*`, `Item_BoxKey_*`) are read-only.
+Added items copy their entry from another slot of the same save, the only place the
+app learns what an item's entry looks like.
+
+To run the editor tests against a real save without committing it:
+
+```sh
+FANTASIAN_SAMPLE_SAVE=/path/to/root.json flutter test test/core/editor_test.dart
+```
+
 ## How the save formats differ
 
 | | Apple Arcade | Neo Dimension |

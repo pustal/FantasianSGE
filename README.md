@@ -29,6 +29,7 @@
 - [Installing the app](#installing-the-app)
 - [Apple Arcade to Steam](#apple-arcade-to-steam)
 - [Steam to Apple Arcade](#steam-to-apple-arcade)
+- [Editing a save](#editing-a-save)
 - [Where the saves are](#where-the-saves-are)
 - [Using the original script](#using-the-original-script)
 - [Troubleshooting](#troubleshooting)
@@ -44,6 +45,7 @@
 | Pick which slots to move | ✅ | ❌ (all of them) |
 | Keep your existing Steam slots | ✅ (merge) | ❌ (replaces the file) |
 | Writes the format current Neo Dimension expects | ✅ (encrypted) | ⚠️ older, unencrypted format |
+| Edit gil, EXP, skill points and items | ✅ | ❌ |
 | Backs up before changing anything | ✅ | ❌ |
 
 The script is the original version of this project, kept for anyone who prefers the
@@ -206,6 +208,41 @@ iCloud may replace it with the cloud copy the next time the game starts.
 
 Both methods back up the Mac's save folder to `~/Documents/FantasianSGE Backups` first.
 
+## Editing a save
+
+The **Edit** tab changes a few values in any save the app can open: a Neo Dimension
+`root.json`, an Apple Arcade save, or a `root.json` made by the old script.
+
+<p align="center">
+  <img src="docs/screenshots/editor_dark.png" width="70%" alt="The save editor">
+</p>
+
+1. **Open a save** (*Use this Mac's save*, *Use this PC's save* in the helpers, or
+   choose a file or folder).
+2. **Pick a slot.** You can edit several slots before saving; each edited one is
+   marked *edited*.
+3. **Edit:**
+   - **Gil.**
+   - **Party:** each character's **EXP** (the game works out the level from it) and
+     unspent **skill points** for the skill board. Characters show as `PC001 · Sword`
+     and so on, since the save names them only by ID; ★ marks the active party.
+   - **Items:** pick a category, then change counts. *Add an item from another slot*
+     adds an item this slot doesn't have yet, if another slot of the same save has it.
+     **Key items** are shown but locked, because changing them can break quests.
+   Each changed field shows what it was, with an undo button.
+4. **Save:**
+   - **Save edited root.json…** writes a Neo Dimension save wherever you choose.
+   - **Save over root.json (keeps a backup)** replaces the file you opened and keeps
+     the old one beside it as `root.json.backup_<date>`.
+   - **Put into Apple Arcade…** (Mac only) sends the edited save to the **Insert** tab,
+     to go into the game with the guided method.
+
+Everything you don't change stays exactly as the game wrote it, down to the byte.
+FANTASIAN's own limits (maximum gil, stack sizes, the EXP table) aren't documented, so
+the editor only stops numbers the game can't store at all; very large amounts get a
+caution. Keep amounts believable, close the game before replacing its save, and load
+the slot to check it before playing on.
+
 ## Where the saves are
 
 | Game | Save location |
@@ -268,6 +305,9 @@ cloud copy. Use the Guided method.
 
 **A file or folder dialog doesn't open.** The app shows the reason in a red box.
 Please [open an issue](https://github.com/pustal/FantasianSGE/issues) with that text.
+
+**An edited value looks wrong in the game.** Restore the backup (below), or open the
+save in the Edit tab again and put the value back.
 
 **I want my old save back.**
 - *Mac:* quit FANTASIAN, open `~/Documents/FantasianSGE Backups`, and copy the

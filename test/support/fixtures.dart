@@ -16,23 +16,61 @@ import 'package:fantasian_sge/src/core/save_models.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
-/// Builds one slot's plaintext.
+/// Builds one slot's plaintext, shaped like the game's: an indented outer
+/// object whose `values` are compact JSON sections.
+///
+/// `GameSystemInfo` carries a float written with 17 significant digits, the
+/// way the game's C# serialiser writes it (`jsonEncode` would print
+/// `4.9751200675964355`), so tests can prove edits leave such bytes alone.
 String makeSlot({
   required int playSeconds,
   required int money,
   required String mapId,
   required String date,
 }) {
+  final String systemInfo =
+      '{"_money":$money,"_playTimeSec":$playSeconds,"_mapId":${jsonEncode(mapId)},'
+      '"_uzuraPosition":{"x":4.9751200675964359,"y":-0.3031260073184967,"z":0.0}}';
   final Map<String, Object?> payload = <String, Object?>{
-    'keys': <String>['PlayerParty', 'GameSystemInfo', 'Inventory', 'Date'],
+    'keys': <String>['PlayerParty', 'PlayerStatus', 'GameSystemInfo', 'Inventory', 'Date'],
     'values': <String>[
       jsonEncode(<String, Object?>{
-        '_units': <Map<String, String>>[
-          <String, String>{'characterId': 'PC001'},
+        '_units': <Map<String, Object?>>[
+          <String, Object?>{'active': true, 'order': 0, 'characterId': 'PC001'},
+          <String, Object?>{'active': false, 'order': 0, 'characterId': 'PC002'},
+        ],
+        '_awayUnits': <Object?>[],
+      }),
+      jsonEncode(<String, Object?>{
+        '_items': <Map<String, Object?>>[
+          <String, Object?>{
+            '_characterId': 'PC001',
+            '_exp': 95831,
+            '_growthPoint': 3,
+            '_hp': 900,
+            '_weapon': <String, String>{'_itemId': 'WpSword_OW_Nm01'},
+          },
+          <String, Object?>{
+            '_characterId': 'PC002',
+            '_exp': 90000,
+            '_growthPoint': 0,
+            '_hp': 700,
+            '_weapon': <String, String>{'_itemId': 'WpWand_Rk01'},
+          },
         ],
       }),
-      jsonEncode(<String, Object?>{'_playTimeSec': playSeconds, '_money': money, '_mapId': mapId}),
-      jsonEncode(<String, Object?>{'itemTable': <String, Object?>{'keyList': <String>[]}}),
+      systemInfo,
+      jsonEncode(<String, Object?>{
+        'itemTable': <String, Object?>{
+          'keyList': <String>['Item_Recover_PotionS', 'Item_Key_LeoaPendant01', 'Acce_ResistCurse'],
+          'valueList': <Map<String, Object?>>[
+            <String, Object?>{'itemId': 'Item_Recover_PotionS', 'count': 12, 'newType': 3},
+            <String, Object?>{'itemId': 'Item_Key_LeoaPendant01', 'count': 1, 'newType': 2},
+            <String, Object?>{'itemId': 'Acce_ResistCurse', 'count': 1, 'newType': 3},
+          ],
+        },
+        'knownNormalItemMenuCategoryType': <int>[0, 1, 5],
+      }),
       date,
     ],
   };
