@@ -27,6 +27,11 @@ binaries without owning those machines.
      players see; the number after it must go up with every build you upload to
      Apple (App Store Connect rejects a repeated build number).
    - `lib/src/core/constants.dart`: `AppInfo.version = '1.1.0'`.
+   Tag releases with that version (`1.1.0` or `v1.1.0`; the update checker reads
+   both) and publish them as normal releases, not drafts or pre-releases: the app's
+   update check only sees the latest *published* release. Keep the archive names the
+   build scripts produce, since the checker picks each platform's download by them
+   (`-macos-unsigned.zip`, `-windows-x64.zip`, `-linux-x64.tar.gz`).
 2. **Check and test:**
    ```sh
    flutter pub get

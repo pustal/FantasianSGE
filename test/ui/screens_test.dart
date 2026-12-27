@@ -18,6 +18,7 @@ import 'package:fantasian_sge/src/core/save_loader.dart';
 import 'package:fantasian_sge/src/core/save_locations.dart';
 import 'package:fantasian_sge/src/core/save_models.dart';
 import 'package:fantasian_sge/src/core/save_transfer.dart';
+import 'package:fantasian_sge/src/core/update_checker.dart';
 import 'package:fantasian_sge/src/ui/controllers/editor_controller.dart';
 import 'package:fantasian_sge/src/ui/controllers/extract_controller.dart';
 import 'package:fantasian_sge/src/ui/controllers/insert_controller.dart';
@@ -122,6 +123,10 @@ void main() {
         // Never look at the real machine's saves from a test.
         locations: SaveLocations(platform: 'linux', environment: <String, String>{'HOME': home.path}),
         transfer: SaveTransfer(gameRunCheck: FakeGame().check),
+        // GitHub is never contacted from a test.
+        updateChecker: UpdateChecker(
+          get: (Uri uri) async => (status: 200, body: '{"tag_name":"1.0.0","html_url":"https://example.test/r"}'),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -129,7 +134,39 @@ void main() {
     await tester.tap(find.text('About'));
     await tester.pumpAndSettle();
     expect(find.text('Source on GitHub'), findsOneWidget);
+    expect(find.textContaining('You have the latest version'), findsOneWidget);
     expect(find.text('Buy me a Ko-fi'), findsOneWidget);
+  });
+
+  testWidgets('a newer release on GitHub badges the About tab and offers the download',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      FantasianSgeApp(
+        locations: SaveLocations(platform: 'linux', environment: <String, String>{'HOME': home.path}),
+        transfer: SaveTransfer(gameRunCheck: FakeGame().check),
+        updateChecker: UpdateChecker(
+          platform: 'linux',
+          get: (Uri uri) async => (
+            status: 200,
+            body: '{"tag_name":"9.0.0","html_url":"https://example.test/r","body":"- New things",'
+                '"assets":[{"name":"FantasianSGE-9.0.0-x-linux-x64.tar.gz",'
+                '"browser_download_url":"https://example.test/linux.tar.gz"}]}',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final Badge badge = tester.widget<Badge>(find.byType(Badge));
+    expect(badge.isLabelVisible, isTrue);
+
+    await tester.tap(find.text('About'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Version 9.0.0 is available'), findsOneWidget);
+    expect(find.text('Download 9.0.0'), findsOneWidget);
+    expect(find.text('Release notes'), findsOneWidget);
   });
 
   testWidgets('phone layout uses a bottom bar and fits the About tab', (WidgetTester tester) async {
@@ -144,6 +181,10 @@ void main() {
         // Never look at the real machine's saves from a test.
         locations: SaveLocations(platform: 'linux', environment: <String, String>{'HOME': home.path}),
         transfer: SaveTransfer(gameRunCheck: FakeGame().check),
+        // GitHub is never contacted from a test.
+        updateChecker: UpdateChecker(
+          get: (Uri uri) async => (status: 200, body: '{"tag_name":"1.0.0","html_url":"https://example.test/r"}'),
+        ),
       ),
     );
     await tester.tap(find.text('About'));

@@ -8,7 +8,7 @@ abstract final class AppInfo {
   static const String name = 'FantasianSGE';
 
   /// Version shown on the About screen. Keep in sync with `pubspec.yaml`.
-  static const String version = '1.0.0';
+  static const String version = '1.1.0';
 
   /// When this binary was built, e.g. `2026-10-20 16:13 UTC`.
   ///
@@ -25,6 +25,14 @@ abstract final class AppInfo {
 abstract final class AppLinks {
   /// Source code of this project.
   static final Uri github = Uri.parse('https://github.com/pustal/FantasianSGE');
+
+  /// Where players download releases.
+  static final Uri releases = Uri.parse('https://github.com/pustal/FantasianSGE/releases');
+
+  /// GitHub's API for the newest published (non-draft, non-prerelease)
+  /// release, used by the update checker.
+  static final Uri latestReleaseApi =
+      Uri.parse('https://api.github.com/repos/pustal/FantasianSGE/releases/latest');
 
   /// The author's Ko-fi page.
   static final Uri kofi = Uri.parse('https://ko-fi.com/pustal');

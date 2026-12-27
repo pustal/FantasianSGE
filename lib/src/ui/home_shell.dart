@@ -7,9 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import '../core/save_locations.dart';
 import '../core/save_models.dart';
 import '../core/save_transfer.dart';
+import '../core/update_checker.dart';
 import 'controllers/editor_controller.dart';
 import 'controllers/extract_controller.dart';
 import 'controllers/insert_controller.dart';
+import 'controllers/update_controller.dart';
 import 'screens/about_screen.dart';
 import 'screens/editor_screen.dart';
 import 'screens/extract_screen.dart';
@@ -20,13 +22,16 @@ import 'widgets/decor.dart';
 class HomeShell extends StatefulWidget {
   /// Creates the shell. [locations] and [transfer] default to the real
   /// machine; tests pass stand-ins so they never touch a real save.
-  const HomeShell({this.locations, this.transfer, super.key});
+  const HomeShell({this.locations, this.transfer, this.updateChecker, super.key});
 
   /// Where to look for saves.
   final SaveLocations? locations;
 
   /// The transfer service (and with it, how the game process is detected).
   final SaveTransfer? transfer;
+
+  /// The GitHub update check; the real one when `null`.
+  final UpdateChecker? updateChecker;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -53,8 +58,13 @@ class _HomeShellState extends State<HomeShell> {
     transfer: widget.transfer,
   );
 
+  late final UpdateController _updates = UpdateController(widget.updateChecker ?? UpdateChecker());
+
   /// Position of the Insert tab, where "Put into Apple Arcade…" goes.
   static const int _insertTab = 1;
+
+  /// Position of the About tab, which shows update details.
+  static const int _aboutTab = 3;
 
   @override
   void initState() {
@@ -62,6 +72,9 @@ class _HomeShellState extends State<HomeShell> {
     _extract.discover();
     _insert.discover();
     _editor.discover();
+    // Once per launch. A failure only shows on the About tab, never as a
+    // popup: being offline is not something to interrupt the player for.
+    _updates.check();
   }
 
   @override
@@ -69,6 +82,7 @@ class _HomeShellState extends State<HomeShell> {
     _extract.dispose();
     _insert.dispose();
     _editor.dispose();
+    _updates.dispose();
     super.dispose();
   }
 
@@ -78,6 +92,21 @@ class _HomeShellState extends State<HomeShell> {
     (Icons.edit_note_outlined, Icons.edit_note, 'Edit'),
     (Icons.info_outline, Icons.info, 'About'),
   ];
+
+  /// [icon], with a dot on the About tab while an update is available. Built
+  /// per destination so only that tab rebuilds when the check finishes.
+  Widget _badged(IconData icon, String label) {
+    if (label != _destinations[_aboutTab].$3) {
+      return Icon(icon);
+    }
+    return ListenableBuilder(
+      listenable: _updates,
+      builder: (BuildContext context, Widget? _) => Badge(
+        isLabelVisible: _updates.available != null,
+        child: Icon(icon),
+      ),
+    );
+  }
 
   /// Gives an edited save to the Insert tab and switches to it.
   void _sendToInsert(LoadedSave edited) {
@@ -96,7 +125,7 @@ class _HomeShellState extends State<HomeShell> {
           ExtractScreen(controller: _extract),
           InsertScreen(controller: _insert),
           EditorScreen(controller: _editor, onSendToInsert: _sendToInsert),
-          const AboutScreen(),
+          AboutScreen(updates: _updates),
         ],
       ),
     );
@@ -110,7 +139,11 @@ class _HomeShellState extends State<HomeShell> {
           onDestinationSelected: (int value) => setState(() => _index = value),
           destinations: <NavigationDestination>[
             for (final (IconData icon, IconData selected, String label) in _destinations)
-              NavigationDestination(icon: Icon(icon), selectedIcon: Icon(selected), label: label),
+              NavigationDestination(
+                icon: _badged(icon, label),
+                selectedIcon: _badged(selected, label),
+                label: label,
+              ),
           ],
         ),
       );
@@ -129,8 +162,8 @@ class _HomeShellState extends State<HomeShell> {
             destinations: <NavigationRailDestination>[
               for (final (IconData icon, IconData selected, String label) in _destinations)
                 NavigationRailDestination(
-                  icon: Icon(icon),
-                  selectedIcon: Icon(selected),
+                  icon: _badged(icon, label),
+                  selectedIcon: _badged(selected, label),
                   label: Text(label),
                 ),
             ],

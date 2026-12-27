@@ -90,6 +90,10 @@ Download it from the **[Releases page](https://github.com/pustal/FantasianSGE/re
 On an older Intel Mac where the app's icon bounces but no window appears, use the
 zip whose name ends in `-skia` instead.
 
+**Updates:** each time it starts, the app asks GitHub whether a newer version exists
+(nothing about you or your saves is sent). When there is one, the **About** tab gets a
+dot and a button to download it.
+
 ### Optional helpers: Windows and Steam Deck
 
 You don't need these. They save you copying `root.json` by hand on the machine where

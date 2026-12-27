@@ -5,13 +5,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants.dart';
+import '../../core/update_checker.dart';
+import '../controllers/update_controller.dart';
 import '../widgets/decor.dart';
+import '../widgets/section_card.dart';
 import 'page_frame.dart';
 
-/// Project information, help, the GitHub and Ko-fi links, and credits.
+/// Project information, updates, help, the GitHub and Ko-fi links, and
+/// credits.
 class AboutScreen extends StatelessWidget {
-  /// Creates the screen.
-  const AboutScreen({super.key});
+  /// Creates the screen, showing the update check held by [updates].
+  const AboutScreen({required this.updates, super.key});
+
+  /// The GitHub update check.
+  final UpdateController updates;
 
   /// Opens [uri] in the browser, telling the player if that fails.
   Future<void> _open(BuildContext context, Uri uri) async {
@@ -69,6 +76,7 @@ class AboutScreen extends StatelessWidget {
             ),
           ),
         ),
+        _UpdateCard(updates: updates, open: (Uri uri) => _open(context, uri)),
         const _HelpCard(),
         Card(
           child: Padding(
@@ -181,4 +189,97 @@ class _HelpCard extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Shows whether a newer release is on GitHub, with a button to check again.
+class _UpdateCard extends StatelessWidget {
+  const _UpdateCard({required this.updates, required this.open});
+
+  final UpdateController updates;
+  final void Function(Uri uri) open;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: updates,
+    builder: (BuildContext context, Widget? _) {
+      final ThemeData theme = Theme.of(context);
+      final UpdateCheckResult? result = updates.result;
+      final Widget status = switch (result) {
+        _ when updates.checking => const MessageBanner(
+          tone: MessageTone.info,
+          message: 'Checking GitHub for updates…',
+        ),
+        null => const SizedBox.shrink(),
+        UpdateAvailable(:final AppVersion version, :final String? notes) => MessageBanner(
+          tone: MessageTone.success,
+          message: 'Version $version is available (you have ${updates.current}).',
+          detail: notes == null ? null : _firstLines(notes),
+        ),
+        UpToDate(:final AppVersion latest) => MessageBanner(
+          tone: MessageTone.info,
+          message: 'You have the latest version ($latest).',
+        ),
+        UpdateCheckFailed(:final String reason) => MessageBanner(
+          tone: MessageTone.warning,
+          message: 'Could not check for updates.',
+          detail: reason,
+        ),
+      };
+      final UpdateAvailable? update = updates.available;
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text('Updates', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 10),
+              status,
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: <Widget>[
+                  if (update != null) ...<Widget>[
+                    FilledButton.icon(
+                      onPressed: () => open(update.download ?? update.releasePage),
+                      icon: const Icon(Icons.download),
+                      label: Text(update.download == null ? 'Open the release' : 'Download ${update.version}'),
+                    ),
+                    if (update.download != null)
+                      OutlinedButton(
+                        onPressed: () => open(update.releasePage),
+                        child: const Text('Release notes'),
+                      ),
+                  ],
+                  TextButton.icon(
+                    onPressed: updates.checking ? null : updates.check,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Check again'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Checked once each time the app starts, by asking GitHub for the '
+                'latest release. Nothing about you or your saves is sent.',
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  /// The start of the release notes, enough to see what changed.
+  static String _firstLines(String notes) {
+    final List<String> lines = notes
+        .split(RegExp(r'\r?\n'))
+        .map((String l) => l.trim())
+        .where((String l) => l.isNotEmpty)
+        .toList();
+    final String shown = lines.take(6).join('\n');
+    return lines.length > 6 ? '$shown\n…' : shown;
+  }
 }
