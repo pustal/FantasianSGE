@@ -33,6 +33,7 @@ class ExtractController extends TaskController {
   String? _templatePath;
   List<String> _steamRoots = const <String>[];
   String? _macFolder;
+  MacSaveAccess _macAccess = MacSaveAccess.notMac;
 
   /// The loaded Apple Arcade save, once step 1 is done.
   LoadedSave? get source => _source;
@@ -52,8 +53,11 @@ class ExtractController extends TaskController {
   /// Neo Dimension saves found on this machine (Windows / Linux).
   List<String> get steamRoots => _steamRoots;
 
-  /// This Mac's Apple Arcade save folder, if it exists.
+  /// This Mac's Apple Arcade save folder, if it exists and may be read.
   String? get macFolder => _macFolder;
+
+  /// Whether the Mac's save folder can be reached (see [MacSaveAccess]).
+  MacSaveAccess get macAccess => _macAccess;
 
   /// [path] in the form shown to the player (see [SaveLocations.displayPath]).
   String displayPath(String path) => _locations.displayPath(path);
@@ -77,6 +81,7 @@ class ExtractController extends TaskController {
 
   /// Looks for saves on this machine. Call once when the screen opens.
   Future<void> discover() async {
+    _macAccess = _locations.macSaveAccess();
     _macFolder = _locations.macSaveFolder();
     if (_locations.canHostSteamSave) {
       _steamRoots = await _locations.steamRootFiles();

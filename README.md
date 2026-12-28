@@ -83,9 +83,17 @@ Download it from the **[Releases page](https://github.com/pustal/FantasianSGE/re
    ```
    or try to open it, then go to *System Settings > Privacy & Security* and click
    **Open Anyway**.
-3. The first time the app reads your save, macOS may ask whether FantasianSGE may
-   access data from other apps. Click **Allow**: FANTASIAN keeps its save inside its
-   own app folder.
+3. **Let it read FANTASIAN's save.** FANTASIAN keeps its save inside its own app
+   folder, which macOS protects:
+   - **macOS 14 to 26:** the first time the app reads your save, macOS asks whether
+     FantasianSGE may access data from other apps. Click **Allow**.
+   - **macOS 27 and later:** macOS no longer asks; it just blocks the app. FantasianSGE
+     then shows how to fix it: click **Open Privacy & Security**, go to **Full Disk
+     Access**, turn on **FantasianSGE** (or add it with **+**), and let macOS quit and
+     reopen it.
+
+   Builds without a developer certificate may need this again after an update,
+   because macOS recognises them by their exact build.
 
 On an older Intel Mac where the app's icon bounces but no window appears, use the
 zip whose name ends in `-skia` instead.
@@ -297,6 +305,10 @@ save it again: the app writes the format the current game expects.
 **"There is no FANTASIAN save in this database… its -wal file was not next to it."**
 You copied only `SaveDataEntity.sqlite`. Copy the whole `FANTASIAN` folder (or zip it),
 or pick the `.sqlite` together with its `-wal` and `-shm` files.
+
+**"macOS is not letting FantasianSGE read FANTASIAN's save."** Give it Full Disk
+Access (see [Installing the app](#installing-the-app), step 3), then quit and reopen it.
+If you turned it on before an update, check it's still on.
 
 **"There is no FANTASIAN save on this Mac yet."** Start FANTASIAN on this Mac, save once,
 quit, and try again. The game needs a save of its own before it can receive one.

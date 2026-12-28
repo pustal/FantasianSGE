@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- **macOS 27: the app now explains when macOS blocks it.** macOS 27 no longer asks
+  whether an app may read another app's data; it just blocks it, and the app used to
+  report that FANTASIAN had never saved. It now says what happened and shows how to
+  turn on Full Disk Access, with a button that opens Privacy & Security.
+
 ## 1.1.0
 
 - **Save editor.** A new *Edit* tab changes gil, each character's EXP and unspent

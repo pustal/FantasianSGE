@@ -6,20 +6,53 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import 'constants.dart';
+import 'save_exception.dart';
+
+/// Whether this app can reach FANTASIAN's save folder on this Mac.
+enum MacSaveAccess {
+  /// Not running on macOS.
+  notMac,
+
+  /// FANTASIAN has never run on this Mac (it has no app folder).
+  gameNotFound,
+
+  /// FANTASIAN's folder is there and readable, but it has not saved yet.
+  noSaveYet,
+
+  /// macOS refuses access to FANTASIAN's app folder. Since macOS 14 an app
+  /// needs permission to read another app's data; on macOS 27 there is no
+  /// prompt any more, so the refusal is silent until the player grants Full
+  /// Disk Access in System Settings.
+  denied,
+
+  /// The save folder is there and readable.
+  granted,
+}
 
 /// Looks up where each release keeps its saves on this computer.
 ///
 /// Everything here is best-effort: a location that cannot be found returns
 /// `null` or an empty list, and the UI falls back to a file picker.
 final class SaveLocations {
-  /// Creates a locator. [environment] and [platform] can be overridden in
-  /// tests; they default to the real process environment and OS.
-  SaveLocations({Map<String, String>? environment, String? platform})
-    : _env = environment ?? Platform.environment,
-      _platform = platform ?? Platform.operatingSystem;
+  /// Creates a locator. [environment], [platform] and [listDirectory] can be
+  /// overridden in tests; they default to the real process environment, OS
+  /// and file system.
+  SaveLocations({
+    Map<String, String>? environment,
+    String? platform,
+    void Function(String path)? listDirectory,
+  }) : _env = environment ?? Platform.environment,
+       _platform = platform ?? Platform.operatingSystem,
+       _listDirectory = listDirectory ?? _listForReal;
 
   final Map<String, String> _env;
   final String _platform;
+
+  /// Lists a folder, throwing [FileSystemException] when it cannot. Used only
+  /// to probe access; the listing itself is discarded.
+  final void Function(String path) _listDirectory;
+
+  static void _listForReal(String path) => Directory(path).listSync();
 
   /// Whether the app runs on macOS, the only place the Apple Arcade save can
   /// be read and written directly.
@@ -29,15 +62,56 @@ final class SaveLocations {
   /// Deck through Proton), so its save folder may exist here.
   bool get canHostSteamSave => _platform == 'windows' || _platform == 'linux';
 
-  /// The Apple Arcade save folder on this Mac, if it exists.
+  /// The Apple Arcade save folder on this Mac, when it exists and this app
+  /// may read it. See [macSaveAccess] for why it might be `null`.
   String? macSaveFolder() {
     final String? home = _env['HOME'];
-    if (!isMac || home == null) {
+    if (home == null || macSaveAccess() != MacSaveAccess.granted) {
       return null;
     }
-    final String folder = p.joinAll(<String>[home, ...ArcadeConstants.macSaveFolderSegments]);
-    return Directory(folder).existsSync() ? folder : null;
+    return p.joinAll(<String>[home, ...ArcadeConstants.macSaveFolderSegments]);
   }
+
+  /// Works out whether the save folder can be reached, telling a refusal by
+  /// macOS apart from a game that has not saved yet.
+  ///
+  /// This matters because macOS's refusal is silent: `existsSync` simply
+  /// answers `false` for a folder the app may not see, which used to make the
+  /// app say FANTASIAN had never saved. Listing the folder instead surfaces the
+  /// actual error ("Operation not permitted").
+  MacSaveAccess macSaveAccess() {
+    final String? home = _env['HOME'];
+    if (!isMac || home == null) {
+      return MacSaveAccess.notMac;
+    }
+    // ~/Library/Containers/com.mistwalkercorp.fantasian: FANTASIAN's own app
+    // folder. Its name is visible even when its contents are protected.
+    final String container = p.joinAll(<String>[
+      home,
+      ...ArcadeConstants.macSaveFolderSegments.take(3),
+    ]);
+    final String folder = p.joinAll(<String>[home, ...ArcadeConstants.macSaveFolderSegments]);
+    try {
+      _listDirectory(folder);
+      return MacSaveAccess.granted;
+    } on FileSystemException catch (error) {
+      if (SaveException.isAccessDenied(error)) {
+        return MacSaveAccess.denied;
+      }
+      // Not there. If the app folder itself is missing the game never ran;
+      // otherwise it ran but has not saved. Asking about the app folder may
+      // be refused too, which again means "denied", not "missing".
+      try {
+        _listDirectory(container);
+        return MacSaveAccess.noSaveYet;
+      } on FileSystemException catch (inner) {
+        return SaveException.isAccessDenied(inner)
+            ? MacSaveAccess.denied
+            : MacSaveAccess.gameNotFound;
+      }
+    }
+  }
+
 
   /// Where this app keeps backups of the Mac save folder:
   /// `~/Documents/FantasianSGE Backups`. Kept outside the game's container

@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 
 import 'arcade_database.dart';
 import 'constants.dart';
+import 'save_exception.dart';
 
 /// Backups and file swaps.
 abstract final class FileOperations {
@@ -29,7 +30,10 @@ abstract final class FileOperations {
   /// [backupRoot] and returns the new folder's path.
   static Future<String> backupFolder(String folder, {required String backupRoot}) async {
     final String destination = p.join(backupRoot, 'FANTASIAN-backup-${timestamp()}');
-    await copyDirectory(Directory(folder), Directory(destination));
+    await SaveException.guardAccess(
+      folder,
+      () => copyDirectory(Directory(folder), Directory(destination)),
+    );
     return destination;
   }
 
@@ -51,7 +55,10 @@ abstract final class FileOperations {
     await Directory(destinationFolder).create(recursive: true);
     final String database = p.join(sourceFolder, ArcadeConstants.databaseFileName);
     for (final File file in ArcadeDatabase.saveFiles(database)) {
-      await file.copy(p.join(destinationFolder, p.basename(file.path)));
+      await SaveException.guardAccess(
+        file.path,
+        () => file.copy(p.join(destinationFolder, p.basename(file.path))),
+      );
     }
   }
 
@@ -70,7 +77,7 @@ abstract final class FileOperations {
   }) async {
     final String destinationDb = p.join(destinationFolder, ArcadeConstants.databaseFileName);
     for (final File file in ArcadeDatabase.saveFiles(destinationDb)) {
-      await file.delete();
+      await SaveException.guardAccess(file.path, file.delete);
     }
     await copySaveFiles(sourceFolder, destinationFolder);
   }

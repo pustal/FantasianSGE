@@ -144,9 +144,16 @@ damaged.
 
   3. Open FantasianSGE.
 
-The first time it reads FANTASIAN's save, macOS may ask whether FantasianSGE
-may access data from other apps. Allow it: the save lives inside FANTASIAN's
-own container.
+FANTASIAN's save lives inside its own app folder, which macOS protects:
+
+  * macOS 14 to 26 asks, the first time, whether FantasianSGE may access data
+    from other apps. Allow it.
+  * macOS 27 and later blocks it without asking. FantasianSGE then shows a
+    button for System Settings > Privacy & Security > Full Disk Access: turn on
+    FantasianSGE there (or add it with +), and let macOS quit and reopen it.
+
+This build has no developer certificate, so after installing a newer build
+you may have to turn Full Disk Access on for it again.
 NOTE
 
 step "Packaging"

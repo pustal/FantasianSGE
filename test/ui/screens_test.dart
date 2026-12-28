@@ -204,6 +204,33 @@ void main() {
     await screenshot('about_phone_dark.png');
   });
 
+  testWidgets('extract: a Mac that blocks the save folder explains how to allow it',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1000, 1300);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // macOS 27 refuses the folder without asking: "Operation not permitted".
+    final ExtractController controller = ExtractController(
+      locations: SaveLocations(
+        platform: 'macos',
+        environment: <String, String>{'HOME': home.path},
+        listDirectory: (String path) => throw FileSystemException(
+          'Directory listing failed',
+          path,
+          const OSError('Operation not permitted', 1),
+        ),
+      ),
+    );
+    await tester.runAsync(controller.discover);
+    await tester.pumpWidget(frame(ExtractScreen(controller: controller)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Open Privacy & Security'), findsOneWidget);
+    expect(find.textContaining('not letting FantasianSGE read'), findsWidgets);
+    // It no longer pretends the game has never saved.
+    expect(find.text('Use this Mac\'s save'), findsNothing);
+  });
+
   testWidgets('extract: loads this Mac\'s save and lists its slots', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1000, 1500);
     tester.view.devicePixelRatio = 1;

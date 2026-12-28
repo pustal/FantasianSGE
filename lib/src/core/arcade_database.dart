@@ -102,7 +102,14 @@ abstract final class ArcadeDatabase {
 
   /// All rows holding a save container, newest first, read from a copy.
   static Future<List<_SaveRow>> _saveRows(String databasePath) async {
-    if (!File(databasePath).existsSync()) {
+    // Opening the file, rather than asking whether it exists, tells "missing"
+    // apart from "macOS will not let us in": existsSync answers false for both.
+    try {
+      await SaveException.guardAccess(databasePath, () async {
+        final RandomAccessFile handle = await File(databasePath).open();
+        await handle.close();
+      });
+    } on PathNotFoundException {
       throw SaveException('There is no file at $databasePath.');
     }
     final Directory scratch = await Directory.systemTemp.createTemp('fantasian_read_');
@@ -111,7 +118,7 @@ abstract final class ArcadeDatabase {
       int sidecars = 0;
       for (final File file in saveFiles(databasePath)) {
         final String suffix = file.path.substring(databasePath.length);
-        await file.copy('$copy$suffix');
+        await SaveException.guardAccess(file.path, () => file.copy('$copy$suffix'));
         if (suffix.isNotEmpty) {
           sidecars++;
         }

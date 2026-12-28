@@ -7,10 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/constants.dart';
+import '../../core/save_locations.dart';
 import '../../core/save_models.dart';
 import '../controllers/extract_controller.dart';
 import '../controllers/task_controller.dart';
 import '../services/file_dialogs.dart';
+import '../widgets/mac_access_notice.dart';
 import '../widgets/section_card.dart';
 import '../widgets/slot_list.dart';
 import 'page_frame.dart';
@@ -133,12 +135,23 @@ class _ExtractScreenState extends State<ExtractScreen> {
       title: 'Find your Apple Arcade save',
       description: _controller.macFolder != null
           ? 'FANTASIAN has saved on this Mac. Use it, or pick a save copied from elsewhere.'
+          : _controller.macAccess == MacSaveAccess.denied
+          ? 'FANTASIAN is on this Mac, but macOS is not letting FantasianSGE read its save yet.'
           : 'Pick the FANTASIAN save folder (or a zip of it) copied from a Mac. '
                 'It lives at ${_controller.macFolderHint}. Copy the whole folder: '
                 'your latest progress is in SaveDataEntity.sqlite-wal.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (_controller.macAccess == MacSaveAccess.denied || _controller.errorNeedsMacAccess) ...<Widget>[
+            MacAccessNotice(
+              onCheckAgain: () {
+                _controller.clearMessages();
+                _controller.discover();
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
           ButtonRow(
             children: <Widget>[
               if (_controller.macFolder != null)

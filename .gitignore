@@ -45,3 +45,6 @@ app.*.map.json
 
 # Backups written next to saves during manual testing
 *.backup_*
+
+# Scratch folder for files waiting to be deleted (e.g. transfer archives)
+_to_delete/

@@ -8,7 +8,7 @@ abstract final class AppInfo {
   static const String name = 'FantasianSGE';
 
   /// Version shown on the About screen. Keep in sync with `pubspec.yaml`.
-  static const String version = '1.1.0';
+  static const String version = '1.1.1';
 
   /// When this binary was built, e.g. `2026-10-20 16:13 UTC`.
   ///

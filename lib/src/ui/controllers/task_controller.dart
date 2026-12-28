@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/save_exception.dart';
 import '../widgets/section_card.dart';
 
 /// A message shown after an operation finishes.
@@ -37,6 +38,13 @@ abstract class TaskController extends ChangeNotifier {
 
   /// The message from the last task, if it reported one.
   ResultMessage? get result => _result;
+
+  /// Whether the last error was macOS refusing access to FANTASIAN's folder,
+  /// so the screen should show how to grant it.
+  bool get errorNeedsMacAccess => switch (_error) {
+    SaveException(needsMacAccess: true) => true,
+    _ => false,
+  };
 
   /// Clears the error and result banners.
   void clearMessages() {

@@ -6,11 +6,13 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import '../../core/save_locations.dart';
 import '../../core/save_models.dart';
 import '../../core/save_transfer.dart';
 import '../controllers/insert_controller.dart';
 import '../controllers/task_controller.dart';
 import '../services/file_dialogs.dart';
+import '../widgets/mac_access_notice.dart';
 import '../widgets/section_card.dart';
 import '../widgets/slot_list.dart';
 import 'page_frame.dart';
@@ -170,11 +172,22 @@ class _InsertScreenState extends State<InsertScreen> {
       description: hasMacSave
           ? 'Your Mac save folder is backed up to ${_controller.displayPath(_controller.backupRoot)} '
                 'before anything changes.'
+          : _controller.macAccess == MacSaveAccess.denied
+          ? 'FANTASIAN is on this Mac, but macOS is not letting FantasianSGE reach its save yet.'
           : 'FANTASIAN has not saved on this Mac yet. Start the game, save once, quit, '
                 'then come back: the game needs a database of its own.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (_controller.macAccess == MacSaveAccess.denied || _controller.errorNeedsMacAccess) ...<Widget>[
+            MacAccessNotice(
+              onCheckAgain: () {
+                _controller.clearMessages();
+                _controller.discover();
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
           SegmentedButton<InsertMode>(
             segments: const <ButtonSegment<InsertMode>>[
               ButtonSegment<InsertMode>(

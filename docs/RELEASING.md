@@ -151,8 +151,9 @@ causes are a file signed without `--options runtime` or `--timestamp`.
 
 **Check the result** on a Mac that never had the app: download the zip from
 wherever you publish it, unzip, open. There must be no warning beyond "downloaded
-from the internet, open?". The first time it reads the save, macOS may ask to
-allow access to data from other apps; that is expected.
+from the internet, open?". The first time it reads the save, macOS 14 to 26 asks
+to allow access to data from other apps; macOS 27 blocks it silently, and the app
+then shows how to turn on Full Disk Access. Test on both if you can.
 
 The release build is **universal** (Apple Silicon and Intel) by default; confirm
 with `lipo -archs "$APP/Contents/MacOS/FantasianSGE"` (expect `x86_64 arm64`).

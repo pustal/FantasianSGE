@@ -140,6 +140,14 @@ class _HelpCard extends StatelessWidget {
           'file, so always copy the whole folder.',
     ),
     (
+      'macOS won\'t let the app read the save',
+      'FANTASIAN\'s save sits inside its own app folder, which macOS protects. macOS 14 '
+          'to 26 ask once whether FantasianSGE may access data from other apps; macOS 27 '
+          'and later block it without asking. Open System Settings > Privacy & Security > '
+          'Full Disk Access, turn on FantasianSGE (or add it with +), then quit and reopen '
+          'it. Builds without a developer certificate may need this again after an update.',
+    ),
+    (
       'I play on iPhone or iPad',
       'iOS keeps every app\'s files private, so no app can read FANTASIAN\'s save '
           'directly. The game syncs through iCloud, though: install FANTASIAN on a '

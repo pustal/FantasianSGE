@@ -37,6 +37,7 @@ class InsertController extends TaskController {
   final Set<String> _selected = <String>{};
   List<String> _steamRoots = const <String>[];
   String? _macFolder;
+  MacSaveAccess _macAccess = MacSaveAccess.notMac;
   LoadedSave? _macSave;
   InsertMode _mode = InsertMode.guided;
   GuidedMacInsertion? _guided;
@@ -56,6 +57,9 @@ class InsertController extends TaskController {
 
   /// This Mac's save folder, if the game has saved here before.
   String? get macFolder => _macFolder;
+
+  /// Whether the Mac's save folder can be reached (see [MacSaveAccess]).
+  MacSaveAccess get macAccess => _macAccess;
 
   /// What is currently in this Mac's save, for the "will replace" chips.
   LoadedSave? get macSave => _macSave;
@@ -280,6 +284,7 @@ class InsertController extends TaskController {
 
   /// Re-reads this Mac's save folder; missing or unreadable means "none".
   Future<void> _refreshMacSave() async {
+    _macAccess = _locations.macSaveAccess();
     _macFolder = _locations.macSaveFolder();
     final String? folder = _macFolder;
     if (folder == null) {

@@ -41,6 +41,7 @@ class EditorController extends TaskController {
   LoadedSave? _source;
   String? _sourceFile;
   String? _macFolder;
+  MacSaveAccess _macAccess = MacSaveAccess.notMac;
   List<String> _steamRoots = const <String>[];
   String? _slotPath;
   final Map<String, SlotDocument> _documents = <String, SlotDocument>{};
@@ -51,8 +52,11 @@ class EditorController extends TaskController {
   /// The save as loaded (before any edits).
   LoadedSave? get source => _source;
 
-  /// This Mac's Apple Arcade save folder, if there is one.
+  /// This Mac's Apple Arcade save folder, if there is one and it may be read.
   String? get macFolder => _macFolder;
+
+  /// Whether the Mac's save folder can be reached (see [MacSaveAccess]).
+  MacSaveAccess get macAccess => _macAccess;
 
   /// Neo Dimension saves found on this machine (Windows / Linux).
   List<String> get steamRoots => _steamRoots;
@@ -95,6 +99,7 @@ class EditorController extends TaskController {
 
   /// Looks for saves on this machine. Call once when the tab opens.
   Future<void> discover() async {
+    _macAccess = _locations.macSaveAccess();
     _macFolder = _locations.macSaveFolder();
     if (_locations.canHostSteamSave) {
       _steamRoots = await _locations.steamRootFiles();

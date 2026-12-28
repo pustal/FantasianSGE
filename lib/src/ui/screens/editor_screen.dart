@@ -10,10 +10,12 @@ import 'package:path/path.dart' as p;
 import '../../core/constants.dart';
 import '../../core/editor/item_catalog.dart';
 import '../../core/editor/slot_document.dart';
+import '../../core/save_locations.dart';
 import '../../core/save_models.dart';
 import '../controllers/editor_controller.dart';
 import '../controllers/task_controller.dart';
 import '../services/file_dialogs.dart';
+import '../widgets/mac_access_notice.dart';
 import '../widgets/number_field.dart';
 import '../widgets/section_card.dart';
 import '../widgets/slot_list.dart';
@@ -128,6 +130,15 @@ class _EditorScreenState extends State<EditorScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (_c.macAccess == MacSaveAccess.denied || _c.errorNeedsMacAccess) ...<Widget>[
+            MacAccessNotice(
+              onCheckAgain: () {
+                _c.clearMessages();
+                _c.discover();
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
           ButtonRow(
             children: <Widget>[
               if (_c.macFolder != null)
